@@ -1,0 +1,35 @@
+{
+  "block": {
+    "genesis": "0x8f9cf856bf558a14440e75569c9e58594757048d7b3a84b5d25f6bd978263105",
+    "hash": "0x8de343b9af5548b709bc38e021a269c79970ac8c95e719f2b73c6d168ed275dc",
+    "height": 8648763,
+    "seed": 481465
+  },
+  "receipt": {
+    "challenge": {
+      "history": [],
+      "provider": "local",
+      "seed": 481465,
+      "theme": 2
+    },
+    "miner": "5FLks87ZLhQjCGsyGuYSa3K1vSUxpVaVBZAJ3CGg2zeGNUhF",
+    "result": {
+      "input": 324,
+      "invalid": 0,
+      "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+      "output": 65,
+      "routes": [
+        "BACBACBAC",
+        "CBACBACBA",
+        "ABACBACBA",
+        "BACABACBA",
+        "BACABACBA",
+        "BACABACBA"
+      ]
+    },
+    "sdk": "10.5.0",
+    "signature": "8c85483fc9753252e8d67ea6da7aeaa9d8e01d19804507dbdca557f987e5fb4fcaccc72df333e677060e3675260578277a84a20131bfd2fdf30df46968d17e84",
+    "validator": "5CCvKrXnCN5uscG3TgAuPnhUg5GzQ4esgPWK7JALNGfsJdSb",
+    "verified": true
+  }
+}

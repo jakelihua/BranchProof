@@ -1,0 +1,35 @@
+{
+  "block": {
+    "genesis": "0x8f9cf856bf558a14440e75569c9e58594757048d7b3a84b5d25f6bd978263105",
+    "hash": "0x8de343b9af5548b709bc38e021a269c79970ac8c95e719f2b73c6d168ed275dc",
+    "height": 8648763,
+    "seed": 481465
+  },
+  "receipt": {
+    "challenge": {
+      "history": [],
+      "provider": "deepseek",
+      "seed": 481465,
+      "theme": 1
+    },
+    "miner": "5FLks87ZLhQjCGsyGuYSa3K1vSUxpVaVBZAJ3CGg2zeGNUhF",
+    "result": {
+      "input": 307,
+      "invalid": 0,
+      "model": "deepseek-flash",
+      "output": 38,
+      "routes": [
+        "ABABABCAA",
+        "BCBCBCBCC",
+        "CACACACAC",
+        "ABCBACBAB",
+        "BCACBACBC",
+        "CABCABCAB"
+      ]
+    },
+    "sdk": "10.5.0",
+    "signature": "6024477c72eefcd63fe92a8c0c6f13fa2308f88e8942c94e6060bc714192e71cdb045aa69b05c6689cd43fe8f328d4b378c36d4e386fba07ee507a977350c18f",
+    "validator": "5CCvKrXnCN5uscG3TgAuPnhUg5GzQ4esgPWK7JALNGfsJdSb",
+    "verified": true
+  }
+}

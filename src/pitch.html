@@ -1,0 +1,41 @@
+<div id="pitch">
+<div class="ptop"><div class="pwrap">
+<button data-pitch="intro" class="pbrand" aria-label="分支验收首页"><span id="pmark"></span>分支验收 <small>BranchProof</small></button>
+<div class="row"><button data-pitch="intro" id="toIntro" hidden>返回首页</button><button data-pitch="more" data-icon="layout">技术详情</button></div>
+</div></div>
+<main id="front" class="pwrap">
+<div class="introHero">
+<section class="introCopy">
+<span class="introTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 4H20V7H22V10H24V20H18V18H16V16H8V18H6V20H0V10H2V7H4ZM6 7V9H4V11H6V13H8V11H10V9H8V7ZM16 10H14V12H16ZM20 7H18V9H20Z"/></svg>给游戏开发团队的剧情测试工具</span>
+<h1>让 AI 试玩游戏，<br><em>找出剧情矛盾。</em></h1>
+<p>AI 尝试不同的玩法，找出不合理的对话，<br class="wideBreak">再告诉开发团队怎样重现。</p>
+<div class="introAction"><button class="cta" data-pitch="start" data-icon="play">看一次 AI 试玩</button><span>20 秒 · 自动演示</span></div>
+</section>
+<div class="postcard"><div class="pic" id="coverPic"></div>
+<div class="gameTag">试玩游戏　《雾港末班船》</div>
+<div class="inGame"><div class="portrait"></div><div><b>阿遥 <small>·　再次遇到玩家</small></b><strong>初次见面。</strong></div><div class="qmark">?</div></div>
+</div></div>
+<div id="simpleFlow">
+<div><i data-icon="file"></i><div><h2>团队提出要求</h2><p>阿遥应该记得见过的玩家。</p></div></div>
+<span data-icon="right"></span>
+<div><i data-icon="route"></i><div><h2>AI 尝试不同路线</h2><p>看哪条路线会让她忘记玩家。</p></div></div>
+<span data-icon="right"></span>
+<div><i data-icon="check"></i><div><h2>开发者收到报告</h2><p>重现问题，检查修复效果。</p></div></div>
+</div>
+</main>
+<main class="pwrap" id="story" hidden>
+<div class="ssteps"><span>团队要求</span><i></i><span>AI 试玩</span><i></i><span>重放验证</span><i></i><span>测试报告</span></div>
+<div id="playing">
+<section class="pstage">
+<div class="pic" id="playPic"></div>
+<div class="gameTag" id="scenecap"></div>
+<div class="inGame"><div class="portrait"></div><div><b id="gameWho"></b><strong id="gameSay"></strong></div></div>
+</section>
+<section class="ptell" id="explain" aria-live="polite"></section>
+</div>
+<div class="bartrack"><div id="ptime"></div></div>
+<div class="pcontrols"><div><button data-pitch="pause" id="ppause"></button><span id="clockText"></span></div><button data-pitch="advance" id="padvance">下一步</button></div>
+</main>
+<main class="pwrap" id="finalSheet" hidden></main>
+<div id="pnote" class="pwrap">本次演示重放 DeepSeek 的真实试玩记录，无需联网。</div>
+</div>

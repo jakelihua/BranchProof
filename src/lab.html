@@ -1,0 +1,13 @@
+<main id="lab" class="wrap" hidden>
+<div class="main-head"><div><div class="row project"><h1>搜索实验</h1><span class="tag">雾港末班船 · 夜航篇</span></div>
+<div class="meta"><span data-icon="route">19,683 条路线</span><i></i><span data-icon="shield">9 个已知根因</span><i></i><span data-icon="cpu">本机运行</span></div></div>
+<div class="row actions"><button class="link" data-lab="method" data-icon="book">实验设计</button><button class="btn" data-lab="export" data-icon="download">导出数据</button><button class="btn dark" data-lab="repeat" data-icon="rotate">重新运行</button></div></div>
+<section class="card labbar">
+<div class="seg"><button data-lab="cold" aria-pressed="true">同预算对照</button><button data-lab="warm" aria-pressed="false">基线补漏</button></div>
+<div class="row setting"><label for="limit">每组每轮</label><select id="limit"><option value="30">30 条</option><option value="90" selected>90 条</option><option value="180">180 条</option></select></div>
+<div class="row setting"><label for="origin">起始种子</label><input id="origin" type="number" value="10000" min="0" max="9999999" step="1" required><button data-lab="shuffle" class="link" title="换一批种子" aria-label="换一批种子" data-icon="rotate"></button></div>
+<div class="row setting"><label for="rounds">重复次数</label><select id="rounds"><option value="100">100 轮</option><option value="30">30 轮</option><option value="1">单轮</option></select></div>
+</section>
+<div id="labbody" aria-live="polite"></div>
+<div class="foot"><span class="row" data-icon="cpu">三种本地搜索算法 · 同一合成剧本 · 预算按完整路线计，不等同于算力或费用</span><button class="link" data-lab="method" data-icon="book">如何验证与计分</button></div>
+</main>

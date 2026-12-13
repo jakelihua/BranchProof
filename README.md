@@ -1,0 +1,48 @@
+# 分支验收 BranchProof
+
+**让 AI 试玩游戏，找出剧情矛盾。** 工作室拿到一条能重玩的问题路线，修完后还可以用它验收新版本。
+
+深圳 Proof of Intelligence Ideathon，赛道一 Build a Subnet，个人参赛 [@jakelihua](https://github.com/jakelihua)。
+
+[设计提案](PROPOSAL.md)　[下载离线原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
+
+## 用 20 秒看懂
+
+下载仓库里的 `index.html`，用 Chrome、Edge 或 Safari 打开。点一次「看一次 AI 试玩」，观察第六条路线中阿遥的回答。无需联网、钱包或密钥。
+
+![工作室收到的阿遥记忆问题复现报告](docs/report.png)
+
+- 点「改走栈桥试试」只换一次交通方式，观察阿遥是否还记得你。
+- 点「谁拿奖励？」查看四笔模拟提交的重放、去重与积分结果。
+- 点「技术详情」查看模型回执、同预算搜索实验和另一个短路线计分样例。
+
+## 实现范围
+
+原创合成剧本《雾港末班船》包含 9 项预埋剧情错误。演示重放已保存的 DeepSeek 路线，浏览器实际运行两版状态机和独立规则。可选 Python 服务在回环地址使用 Bittensor SDK 10.5.0 通信。测试网仅用于读取区块。节点未注册，奖励为模拟分，未提交链上权重。
+
+## 从源码复核
+
+在仓库根目录使用 Node.js 22 或 24，无需安装 npm 包。
+
+```sh
+node build.cjs
+node test.cjs
+```
+
+构建把 src 下的 HTML、CSS、JavaScript 和三份回执合为 index.html。测试覆盖 19,683 条路线、两版剧情、精简条件、重复与误报、提交摘要不符、跨轮复用和等预算对照。src/night.js 定义剧情规则，src/round.js 实现本机计分。
+
+## 可选的 Bittensor 本机通信
+
+用 Python 3.12 在独立环境中运行。只看离线演示可以跳过这部分。
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r sdk/requirements.txt
+python sdk/verify.py src/deepseek.json
+python sdk/service.py
+```
+
+服务启动会在本机自检并打开浏览器。按回车跳过密钥，或在终端隐藏输入自己的 DeepSeek 密钥。仅主动发起模型请求时会向供应商发送虚构剧情菜单、任务编号及本任务的历史反馈，可能产生费用。按 Ctrl+C 停止。可选本地模型需自行提供 sdk/runtime/model.gguf 和 sdk/runtime/llama-b13171/llama-server。仓库不含模型权重。
+
+验签程序也可以检查 src/ds2.json 和 src/q1.json。它校验任务和返回路线是否由该临时身份签署，无法单独认证模型供应商或证明链上身份。
