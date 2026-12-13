@@ -129,14 +129,14 @@ async function rewardDemo(route){
 
 if(typeof document!=='undefined'){
  let activeReview=null,requestNo=0;
- const labels=['原始第 6 条路线','换一艘船离港','改走栈桥','复制 A 的提交摘要'];
+ const labels=['乘缆车后在驿站避雨','换一艘船离港','改走栈桥','复制 A 的提交摘要'];
  const label=['甲','乙','丙'];
  const modes={clean:'正常评审',lazy:'一人偷懒',pair:'两人串通'};
  const btn=(name,title,primary=false)=>'<button data-panel="'+name+'" class="'+(primary?'rv-action':'rv-link')+'">'+title+'</button>';
  function minerView(rows){
-  show('谁能拿到奖励？','<section class="rv"><div class="rv-hero"><strong>矿工 '+rows.find(x=>x.points).id+' 获得 '+rows.find(x=>x.points).points+' 分</strong><p>同一个剧情错误，只奖励第一个交出有效路线的人。</p></div>'+
+  show('四人交了路线，谁该拿奖励？','<section class="rv"><div class="rv-hero"><strong>矿工 '+rows.find(x=>x.points).id+' 获得 '+rows.find(x=>x.points).points+' 分</strong><p>A 最先交出能让阿遥失忆的路线。同一个问题只奖励一次。</p></div>'+
   rows.map((r,i)=>'<div class="rv-row"><b>'+r.id+'</b><span>'+labels[i]+'</span><span>'+r.reason+'</span><b class="'+(r.points?'rv-green':'')+'">'+r.points+' 分</b></div>').join('')+
-  '<div class="rv-explain">先交绑定身份的摘要，再公开路线。验证器按提交顺序核对摘要，重玩两版游戏。</div>'+
+  '<div class="rv-explain">提交路线的测试者叫矿工。负责检查的程序叫验证器。它先核对提交凭证属于谁，再重玩路线，确认问题是真的。</div>'+
   btn('pair',icon('shield')+'如果裁判作弊呢？'+icon('right'),true)+
   '<small>本机模拟积分，未上链。A 用实测路线，其他三人为对照样例。</small></section>');
  }

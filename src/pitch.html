@@ -1,30 +1,40 @@
 <div id="pitch">
 <div class="ptop"><div class="pwrap">
-<button data-pitch="intro" class="pbrand" aria-label="分支验收首页"><span id="pmark"></span>分支验收 <small>BranchProof</small></button>
-<div class="row"><button data-pitch="intro" id="toIntro" hidden>返回首页</button><button data-pitch="more" data-icon="layout">技术详情</button></div>
+<button data-pitch="intro" class="pbrand" aria-label="分支验收首页"><span id="pmark"></span>分支验收 <small>BranchProof</small><span class="purpose">AI 游戏剧情测试</span></button>
+<div class="row"><button data-pitch="intro" id="toIntro" hidden>返回首页</button><button id="whyGame" data-pitch="why">为什么做</button><button data-pitch="more" data-icon="layout">技术详情</button></div>
 </div></div>
 <main id="front" class="pwrap">
 <div class="introHero">
-<section class="introCopy">
-<span class="introTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 4H20V7H22V10H24V20H18V18H16V16H8V18H6V20H0V10H2V7H4ZM6 7V9H4V11H6V13H8V11H10V9H8V7ZM16 10H14V12H16ZM20 7H18V9H20Z"/></svg>Bittensor 剧情测试子网原型</span>
-<h1>让 AI 试玩游戏，<br><em>找出剧情矛盾。</em></h1>
-<p>明明见过，阿遥却说「初次见面」。<br>哪一步让她忘了你？</p>
-<div class="introAction"><button class="cta" data-pitch="start" data-icon="play">看一次 AI 试玩</button><span>20 秒 · 自动演示</span></div>
+<section class="introCopy" aria-live="polite">
+<div id="letter">
+<span class="introTag">你是《雾港末班船》的开发者</span>
+<h1>玩家说，阿遥<br><em>把他忘了。</em></h1>
+<blockquote>“我在旧码头认识了阿遥。上船前想跟她道个别，她却说「初次见面」。我没留存档，只记得路上下过雨。”</blockquote>
+<p>明天就要发售了。你平时走栈桥，能重现吗？</p>
+<div class="introAction"><button class="cta" data-pitch="bridge" data-icon="play">先走栈桥试试</button></div>
+</div>
+<div id="ordinary" hidden>
+<span class="introTag">你的试玩结果　/　旧栈桥</span>
+<h1>奇怪，这一次<br><em>她认得你。</em></h1>
+<p>你在码头认识了阿遥，走过栈桥，在驿站避雨，最后去道别。阿遥的回答很正常。</p>
+<p>这一章有 <b>19,683</b> 种走法。玩家没留下存档，你不知道该从哪里查起。</p>
+<div class="introAction"><button class="cta" data-pitch="start" data-icon="route">让 AI 换路线试玩</button><span>自动演示 20 秒</span></div>
+</div>
 </section>
 <div class="postcard"><div class="pic" id="coverPic"></div>
-<div class="gameTag">试玩游戏　《雾港末班船》</div>
-<div class="inGame"><div class="portrait"></div><div><b>阿遥 <small>·　再次遇到玩家</small></b><strong>初次见面。</strong></div><div class="qmark">?</div></div>
+<div class="gameTag" id="imageCaption">玩家发来的截图（模拟）</div>
+<div class="inGame"><div class="portrait"></div><div><b>阿遥 <small id="whichVisit">临别时的第二次见面</small></b><strong id="coverLine">初次见面。</strong></div><div class="qmark" id="coverMark">?</div></div>
 </div></div>
 <div id="simpleFlow">
-<div><i data-icon="file"></i><div><h2>矿工用 AI 试玩</h2><p>找出让阿遥失忆的路线。</p></div></div>
+<div><i data-icon="file"></i><div><h2>你定剧情规则</h2><p>见过面，阿遥就该认得你。</p></div></div>
 <span data-icon="right"></span>
-<div><i data-icon="route"></i><div><h2>验证器重玩</h2><p>对比原版和修复版的回答。</p></div></div>
+<div><i data-icon="route"></i><div><h2>AI 换路线试玩</h2><p>哪种走法会让她忘了你？</p></div></div>
 <span data-icon="right"></span>
-<div><i data-icon="check"></i><div><h2>只奖励新发现</h2><p>团队拿到能重现问题的步骤。</p></div></div>
+<div><i data-icon="check"></i><div><h2>你拿到复现步骤</h2><p>按步骤查错，修好后再测一遍。</p></div></div>
 </div>
 </main>
 <main class="pwrap" id="story" hidden>
-<div class="ssteps"><span>团队要求</span><i></i><span>AI 试玩</span><i></i><span>重放验证</span><i></i><span>测试报告</span></div>
+<div class="ssteps"><span>你的试玩</span><i></i><span>AI 试玩</span><i></i><span>找到问题</span><i></i><span>修复验收</span></div>
 <div id="playing">
 <section class="pstage">
 <div class="pic" id="playPic"></div>
@@ -37,5 +47,5 @@
 <div class="pcontrols"><div><button data-pitch="pause" id="ppause"></button><span id="clockText"></span></div><button data-pitch="advance" id="padvance">下一步</button></div>
 </main>
 <main class="pwrap" id="finalSheet" hidden></main>
-<div id="pnote" class="pwrap">离线重放 DeepSeek 试玩记录，节点与积分均为本机模拟。</div>
+<div id="pnote" class="pwrap">Bittensor 剧情测试子网原型　·　重放 DeepSeek 记录，节点与积分为本机模拟。</div>
 </div>

@@ -51,8 +51,24 @@ function changeView(screen){
  $('#toIntro').hidden=screen==='front';
  window.scrollTo(0,0);
 }
+function tryBridge(){
+ const path=witness.slice();path[2]=0;
+ return nightCheck(path)
+}
+function introState(bridge){
+ $('#front').classList.toggle('tried',bridge);
+ $('#ordinary').hidden=!bridge;$('#letter').hidden=bridge;$('#toIntro').hidden=!bridge;
+ field('imageCaption',bridge?'你的试玩　·　走旧栈桥':'玩家发来的截图（模拟）');
+ field('whichVisit',bridge?'走过栈桥，再次见面':'临别时的第二次见面');
+ field('coverLine',bridge?tryBridge().original[qaIndex]+'。':'初次见面。');
+ field('coverMark',bridge?'✓':'?');
+ if(bridge){$('#ordinary .cta').focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function whyGame(){
+ show('为什么做分支验收？','<div class="why-copy"><h3>一句台词，够你把问题再玩出来吗？</h3><p>我做过独立叙事游戏，写过角色记忆和自动化测试。“初次见面”这句话本身没错。只有知道两人之前见过，你才知道故事穿帮了。</p><p>玩家可能没有存档，开发者却得弄清楚，做了哪些选择才能再看到这句错话。分支验收让 AI 尝试不同走法，再由程序逐步重玩，交给工作室一份能照着走的测试报告。</p><h3>谁来找，谁来检查？</h3><p>工作室出题。用 AI 提交路线的测试者叫矿工，负责重玩的程序叫验证器。第一个证明新问题的人获得奖励。</p><p>《雾港末班船》和玩家留言是虚构示例。演示重放已有模型记录，修复版由开发者预先提供。节点和积分在本机模拟。</p><button class="cta" data-pitch="closeWhy">回到试玩</button></div>')
+}
 function returnFront(){
- changeView('front');
+ changeView('front');introState(false);
  if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
 }
 function startPitch(){
@@ -73,7 +89,7 @@ function showPitchStep(){
  if(section>=4){showPaper();return}
  if(section!==v.section){
   v.section=section;rainPic.hidden=section!==1;
-  const active=Math.min(section,2);
+  const active=section;
   document.querySelectorAll('.ssteps span').forEach((el,i)=>el.className=i<active?'pastStep':i===active?'on':'');
   document.querySelectorAll('.ssteps i').forEach((el,i)=>el.className=i<active?'pastStep':'');
   const note=$('#explain');
@@ -82,21 +98,21 @@ function showPitchStep(){
    note.innerHTML='<div class="peyebrow">'+tag+'</div><h1>'+title+'</h1>'+(explanation?'<p>'+explanation+'</p>':'')+extra;
    note.getAnimations().forEach(a=>{a.cancel();a.play()})
   };
-  if(section===0)scene('雾港末班船　·　旧码头','第一次见面','玩家认识了阿遥。','游戏团队想确认','下次见面，阿遥还认得玩家吗？','不管玩家中途去了哪里，阿遥都应该记得两人见过面。');
-  if(section===1)scene('第 6 条路线　·　途中','玩家的选择','乘缆车，再到驿站避雨。','重放 DeepSeek 的试玩记录','AI 提交了 6 条路线','每走完一条路线，系统就检查阿遥的回答。','<div class="routeTiles">'+storedPaths.map((_,i)=>'<div>路线 '+(i+1)+'<b>待检查</b></div>').join('')+'</div>');
+  if(section===0)scene('你的试玩　·　走旧栈桥','阿遥',tryBridge().original[qaIndex]+'。','开发者第一次尝试','走栈桥，她认得你。','在驿站避过雨，你回去道别，一切正常。玩家没有存档，让 AI 换路线试试。');
+  if(section===1)scene('另一种走法　·　乘缆车','玩家的选择','乘缆车，再到驿站避雨。','重放 DeepSeek 提交的选择','AI 提出了 6 条路线','程序逐条重玩。只要阿遥把见过的人当成陌生人，就记下这条路线。','<div class="routeTiles">'+storedPaths.map((_,i)=>'<div>路线 '+(i+1)+'<b>待检查</b></div>').join('')+'</div>');
   if(section===2){
-   const issue=v.checks[testedIndex];scene('再次拜访　·　原版','阿遥',issue.original[qaIndex]+'。','第 '+(testedIndex+1)+' 条路线发现问题','阿遥把熟人当成了陌生人。','玩家明明在码头认识了她。乘缆车、留在驿站避雨后，再去拜访，她却忘了这次相遇。');
+   const issue=v.checks[testedIndex];scene('再次拜访　·　原版','阿遥',issue.original[qaIndex]+'。','第 '+(testedIndex+1)+' 条路线重现了玩家的问题','换成缆车，她就忘了你。','跟你刚才的走法相比，只有去程变了。我们找到了一种能重现问题的走法。','<div class="verpair"><div class="ok">你走栈桥<strong>「'+tryBridge().original[qaIndex]+'」</strong></div><div class="wrong">AI 乘缆车<strong>「'+issue.original[qaIndex]+'」</strong></div></div>');
   }
   if(section===3){
    const issue=nightCheck(witness);
-   scene('再次拜访　·　修复版','阿遥',issue.control[qaIndex]+'。','同样的选择，重玩一次','修复后，她认出了玩家。','让两个版本走完全相同的路线，比较阿遥的回答。',dialoguePair(issue));
+   scene('再次拜访　·　修复版','阿遥',issue.control[qaIndex]+'。','验收开发者提供的修复版','再坐一次缆车，她认出你了。','开发者修好游戏后，程序用刚才出错的路线，再测一遍。',dialoguePair(issue));
    certForPitch()
   }
  }
  if(section===1)cableRide(t-4000);
  if(section===1)document.querySelectorAll('.routeTiles div').forEach((el,i)=>{
   if(!v.checks[i]||el.className)return;
-  const bad=v.checks[i].roots.length>0;el.className=bad?'wrong':'ok';el.querySelector('b').textContent=bad?'有矛盾':'正常';
+  const bad=v.checks[i].roots.includes(qaIndex);el.className=bad?'wrong':'ok';el.querySelector('b').textContent=bad?'已重现':'未重现';
  });
  $('#ptime').style.width=(t/200)+'%';
  const fmtTime=n=>'0:'+String(Math.min(20,Math.floor(n/1000))).padStart(2,'0');
@@ -119,7 +135,7 @@ function showPaper(){
  changeView('finalSheet');
  const c=certForPitch();
  $('#finalSheet').innerHTML='<article class="paper"><div class="sheethead"><div><div class="sheetTag">'+icon('file')+'开发团队测试报告　/　雾港末班船</div><h1>阿遥忘记了已经见过的玩家</h1></div><div class="portrait">'+face()+'</div></div>'+
- '<p class="sheetdesc">AI 试了 '+storedPaths.length+' 条路线，在第 '+(testedIndex+1)+' 条发现问题。重放同一条路线，确认修复版已恢复正常。</p>'+
+ '<p class="sheetdesc" id="sheetMessage"></p>'+
  '<div id="paperCompare"></div><div class="stepsCaption"><h2>哪些选择会让阿遥失忆？</h2><span>9 步里，只需固定这 '+c.keep.length+' 步。</span></div><ol class="keyPath" id="shortPath"></ol>'+
  '<div class="sheetend"><p id="shortSummary" aria-live="polite"></p><button class="btn" data-pitch="swap" id="swapRide"></button></div></article>'+
  '<div class="reportlinks"><button data-pitch="start">'+icon('rotate')+'再看一遍</button><button data-pitch="save">'+icon('download')+'下载测试报告</button><button class="cta" data-reward>谁拿奖励？'+icon('right')+'</button></div>';
@@ -130,10 +146,12 @@ function paintPaper(){
  if(changed)p[c.flip]=c.to;
  const result=nightCheck(p);
  $('#paperCompare').innerHTML=dialoguePair(result,changed);
- $('.stepsCaption h2').textContent=changed?'只改了去程，结果怎样？':'哪些选择会让阿遥失忆？';
+ $('.sheethead h1').textContent=changed?'改走栈桥，原版也认出了你':'乘缆车后在驿站避雨，阿遥忘了你';
+ field('sheetMessage',changed?'这正是你最初没遇到问题的原因。再换回缆车，就能看到两个版本的区别。':'第 6 条路线重现了截图里的对话。开发者可以照着下面的步骤查错，以后发版前再测一次。');
+ $('.stepsCaption h2').textContent=changed?'你的对照路线':'怎样重现这个问题？';
  $('.stepsCaption span').textContent=changed?'其他选择和原路线一样。':'9 步里，只需固定这 '+c.keep.length+' 步。';
  $('#shortPath').innerHTML=c.keep.map((j,k)=>'<li style="'+(changed&&j===c.flip?'background:#e7f5ed;color:#147351;border-color:#b2dcc8':'')+'">'+('第 '+(j+1)+' 步　')+VOYAGE[j][p[j]+1]+'</li>').join(icon('right'));
- field('shortSummary',changed?'这次原版也认出了玩家。换成栈桥，记忆错误就消失了。':'其余 5 步各有 3 种选法。系统试完 '+c.ways+' 种组合，原版每次都出错。');
+ field('shortSummary',changed?'这次原版也认出了玩家。换成栈桥，记忆错误就消失了。':'其余 5 步各有 3 种选法。系统试完 '+c.ways+' 种组合，原版每次都出错，修复版全部通过。');
  field('swapRide',changed?'恢复乘缆车':'改走栈桥试试');
 }
 function downloadPaper(){
@@ -145,6 +163,9 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-pitch]')?.dataset.pitch;
  switch(a){
   case 'intro':returnFront();break;
+  case 'bridge':introState(true);break;
+  case 'why':whyGame();break;
+  case 'closeWhy':dialog.close();break;
   case 'start':startPitch();break;
   case 'pause':pausePitch();break;
   case 'advance':jumpPitch(1);break;
@@ -160,8 +181,9 @@ document.addEventListener('keydown',e=>{
  if(v.screen==='story'&&['ArrowLeft','ArrowRight',' '].includes(e.key)){
   e.preventDefault();
   if(e.key===' ')pausePitch();else jumpPitch(e.key==='ArrowLeft'?-1:1);
- }else if(e.key==='ArrowRight'&&v.screen==='finalSheet'){e.preventDefault();$('[data-reward]').click()}
- else if((e.code==='Space'||e.key==='ArrowRight')&&v.screen==='front'&&e.target.tagName!=='BUTTON'){e.preventDefault();startPitch()}
+ }else if(v.screen==='front'&&e.key==='ArrowRight'){e.preventDefault();if($('#ordinary').hidden)introState(true);else startPitch()}
+ else if(e.key==='ArrowRight'&&v.screen==='finalSheet'){e.preventDefault();$('[data-reward]').click()}
+ else if(e.code==='Space'&&v.screen==='front'&&e.target.tagName!=='BUTTON'){e.preventDefault();if($('#ordinary').hidden)introState(true);else startPitch()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&viewPitch.screen==='story'&&!viewPitch.paused)pausePitch()});
 if(['#agent','#lab','#bench'].includes(location.hash)){

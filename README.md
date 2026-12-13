@@ -6,9 +6,9 @@
 
 [设计提案](PROPOSAL.md)　[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[在线试玩 MVP](https://jakelihua.github.io/BranchProof/)　[离线包 ZIP](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
 
-## 用 20 秒看懂
+## 先扮演一次游戏开发者
 
-打开[在线演示](https://jakelihua.github.io/BranchProof/)，点「看一次 AI 试玩」，观察第六条路线中阿遥的回答。无需登录、钱包或密钥。现场断网时可提前下载离线包，解压后用浏览器打开 `index.html`。
+打开[在线演示](https://jakelihua.github.io/BranchProof/)。玩家说阿遥忘了他，只留下了一张截图。点「先走栈桥试试」，她却认得你。再点「让 AI 换路线试玩」，用 20 秒看第六条路线怎样重现玩家反馈。无需登录、钱包或密钥。现场断网时可提前下载离线包，解压后用浏览器打开 `index.html`。
 
 ![工作室收到的阿遥记忆问题复现报告](docs/report.png)
 
