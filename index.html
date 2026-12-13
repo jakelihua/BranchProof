@@ -27,6 +27,10 @@ button:hover{color:#994017}button:focus-visible{outline:3px solid #b54f13;outlin
 .cta:hover{background:#22634e;color:white}.minor{color:var(--ink);background:#e6eee5}.minor:hover{color:#a2401a}
 .buttons{justify-content:flex-start;flex-wrap:wrap;margin-top:32px}
 #front{animation:reveal .31s ease}
+.workflow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 11px;margin:0 0 22px;padding:0;list-style:none;color:var(--ink);font-size:clamp(14px,1.25vw,18px);font-weight:650}
+.workflow li+li::before{content:"→";color:var(--green);margin-right:11px}
+.example{font-size:clamp(15px,1.28vw,18px);line-height:1.6}
+#front .example+.buttons{margin-top:21px}
 @keyframes reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .route{font-size:clamp(16px,1.64vw,23px);font-weight:650;line-height:1.8;padding:15px 0;margin:12px 0 18px;border-block:1px solid var(--line);display:flex;gap:.55em;align-items:center;flex-wrap:wrap}
 .route mark{padding:0 .4em;border-radius:5px;background:#fce3cb;color:#8f3519;font-weight:760}
@@ -227,7 +231,7 @@ function split(pic,content,id='front'){
 }
 function home(){
  ++gen;clearTimeout(timer);variant='load';tutorial=false;completed=false;showProgress()
- split('sign','<div class="tag">《微光之岛》的测试任务</div><h1>路牌修好了，<br>米娅还记得吗？</h1><p><b>修好的路牌，米娅不该让你再修一次。</b><br>看 AI 怎么试玩、验证者怎么重放，再看谁的路线拿分。</p><div class="buttons">'+btn('tutorial','开始全自动教程　→','cta')+btn('run','20 秒快速演示','minor')+'<small>教程约 35 秒</small></div>')
+ split('sign','<div class="tag">给游戏工作室的 AI 测试原型</div><h1>让 AI 找剧情 Bug，<br>把复现步骤交给你</h1><ol class="workflow" aria-label="测试流程"><li>工作室定规则</li><li>AI 分头试走法</li><li>验证者重放</li></ol><p class="example"><b>试玩示例：《微光之岛》</b><br>修好路牌后读档，米娅还记得吗？</p><div class="buttons">'+btn('tutorial','开始全自动教程　→','cta')+btn('run','20 秒快速演示','minor')+'<small>教程约 35 秒</small></div>')
 }
 function pathText(path,addedStep){
  return '<div class="route">'+path.map((action,index)=>{
