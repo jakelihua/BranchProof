@@ -36,7 +36,12 @@ button:hover{color:#994017}button:focus-visible{outline:3px solid #b54f13;outlin
 .route mark{padding:0 .4em;border-radius:5px;background:#fce3cb;color:#8f3519;font-weight:760}
 .route i{font-style:normal;font-weight:400;color:#6f907e}
 .pair{display:grid;gap:10px;font-size:clamp(16px,1.48vw,22px);margin:15px 0}
-.pair div{display:flex;gap:14px;align-items:baseline}.pair span{font-size:.8em;min-width:4em}
+ .pair div{display:grid;gap:2px;padding:7px 11px;border-left:3px solid var(--line)}
+.pair div:first-child{border-color:#e1ac87}.pair div:last-child{border-color:#9ac9af}
+.pair span{font-size:.74em;color:var(--muted)}
+#copy-status{display:block;margin-top:8px;color:var(--green)}
+#copy-fallback{width:100%;margin-top:8px;min-height:12em;padding:10px;font:inherit}
+#awards td small{display:block;line-height:1.4}
 #report h1{font-size:clamp(30px,3.5vw,49px)}
 #awards{max-width:1000px;width:100%;margin:0 auto;padding:1vh 0}
 #awards h1{font-size:clamp(28px,3vw,43px);margin:12px 0}
@@ -325,15 +330,51 @@ function report(){
  const win=loadWinner()
  if(!win){awards();return}
  const issue=actions[win.path[2]]
- const controls=tutorial?'':'<div class="buttons">'+btn('award','看谁得分　→','cta')+btn('skip','跳过'+(issue==='重新读档'?'读档':issue),'minor')+btn('save','下载报告')+(completed?btn('tutorial','重播教程'):'')+'</div>'
- split('meet','<div class="tag">'+(completed?'教程完成　/　':'')+'开发者报告</div><h1>只多一步：'+issue+'</h1>'+pathText(win.path,2)+'<div class="pair"><div><span>测试版</span><strong>'+win.test.line+'</strong></div><div><span>对照版</span><b>'+win.control.line+'</b></div></div><small>测试版 '+win.hits+'/2 出错，对照版 '+win.falsePositives+'/2 出错。最短合格路线 '+win.path.length+' 步。</small>'+controls,'report')
+ const controls=tutorial?'':'<div class="buttons">'+btn('copy','复制复现步骤','cta')+btn('skip','跳过'+(issue==='重新读档'?'读档':issue),'minor')+btn('award','看谁得分')+btn('save','下载报告')+(completed?btn('tutorial','重播教程'):'')+'</div><small id="copy-status" role="status"></small>'
+ const observed=win.test.sign?'路牌已经修好，米娅却要求再修。':'米娅的回答与当前任务状态冲突。'
+ split('meet','<div class="tag">'+(completed?'教程完成　/　':'')+'开发者报告</div><h1>只多一步：'+issue+'</h1>'+pathText(win.path,2)+'<small>观察到的矛盾：'+observed+'</small><div class="pair"><div><span>实际回答 · 模拟故障版</span><strong>'+win.test.line+'</strong></div><div><span>预期回答 · 正常对照版</span><b>'+win.control.line+'</b></div></div><small>测试版 '+win.hits+'/2 出错，对照版 '+win.falsePositives+'/2 出错。最短合格路线 '+win.path.length+' 步。</small>'+controls,'report')
 }
 function awards(){
  const win=loadWinner()
- const caption=tutorial
-  ? {load:'A 用四步复现，比 B 少一步。D 复制凭证，核对不上，得 0 分。',bag:'同样四份提交。换成背包触发故障，C 的四步路线最短。',clean:'关掉故障后，同样四份提交都无法复现矛盾。'}[variant]
-  : '四份提交保持不变。换个条件，看看谁的路线最短。'
- canvas.innerHTML='<section id="awards"><div class="above"><strong>验证者打分　/　模拟积分</strong>'+btn('reset','回到首页')+'</div><h1>'+(win?win.id+' 获得 100 分，同一问题只奖一次':'没人重现错误，本轮不发分')+'</h1><p>'+caption+'</p><div class="controls">'+Object.keys(challenges).map(v=>'<button aria-pressed="'+(variant===v)+'" data-test="'+v+'"'+(tutorial?' disabled':'')+'>'+challenges[v]+'</button>').join('')+'</div><table><thead><tr><th>矿工</th><th>尝试</th><th>核验结果</th><th>得分</th></tr></thead><tbody>'+result.rows.map((x,i)=>'<tr class="'+(x.points?'win':'')+'"><td>'+x.id+'</td><td>'+packet.entries[i].strategy+'</td><td>'+x.reason+'</td><td>'+x.points+'</td></tr>').join('')+'</tbody></table><small>先锁定路线，再公开核验。只有通过测试和对照版的最短路线得分，同长时先锁定者胜。</small><div class="tools">'+(tutorial?'':(win?btn('back','看复现步骤','minor'):btn('run','重新测试','minor'))+btn('save','下载本轮报告 ↓'))+'</div></section>'
+ const caption={
+  load:'A 和 B 都能复现。B 多看了一眼背包，所以四步的 A 得分。',
+  bag:'切换成背包故障后，C 只试了看背包，用四步复现。',
+  clean:'关掉故障后，没有一条路线能重现剧情矛盾。'
+ }[variant]
+ const rows=result.rows.map((row,i)=>{
+  const entry=packet.entries[i]
+  const length=row.test?'<small>'+row.path.length+' 步 · 测试版 '+row.hits+'/2 出错</small>':''
+  return '<tr class="'+(row.points?'win':'')+'"><td>'+row.id+'</td><td>'+entry.strategy+length+'</td><td>'+row.reason+'</td><td>'+row.points+'</td></tr>'
+ }).join('')
+ canvas.innerHTML='<section id="awards"><div class="above"><strong>验证者打分　/　模拟积分</strong>'+btn('reset','回到首页')+'</div><h1>'+(win?win.id+' 获得 100 分，同一问题只奖一次':'没人重现错误，本轮不发分')+'</h1><p>'+caption+'</p><div class="controls">'+Object.keys(challenges).map(v=>'<button aria-pressed="'+(variant===v)+'" data-test="'+v+'"'+(tutorial?' disabled':'')+'>'+challenges[v]+'</button>').join('')+'</div><table><thead><tr><th>提交</th><th>修完路牌后怎么走</th><th>核验结果</th><th>得分</th></tr></thead><tbody>'+rows+'</tbody></table><small>先锁定路线，再公开核验。只有通过测试和对照版的最短路线得分，同长时先锁定者胜。</small><div class="tools">'+(tutorial?'':(win?btn('back','看复现步骤','minor'):btn('run','重新测试','minor'))+btn('save','下载本轮报告 ↓'))+'</div></section>'
+}
+async function copyRoute(){
+ const winner=loadWinner()
+ const status=document.getElementById('copy-status')
+ const reportText=[
+  'BranchProof · '+challenges[variant]+'（独立模型模拟）',
+  ...winner.path.map((action,i)=>(i+1)+'. '+actions[action]),
+  '实际：'+winner.test.line,
+  '预期：'+winner.control.line,
+  '测试版 '+winner.hits+'/2 出错，对照版 '+winner.falsePositives+'/2 出错。'
+ ].join('\n')
+ try{
+  await navigator.clipboard.writeText(reportText)
+  status.textContent='已复制步骤和两版台词。'
+ }catch{
+  if(!status.isConnected)return
+  let field=document.getElementById('copy-fallback')
+  if(!field){
+   field=document.createElement('textarea')
+   field.id='copy-fallback'
+   field.readOnly=true
+   field.setAttribute('aria-label','复现步骤和两版台词')
+   status.after(field)
+  }
+  field.value=reportText
+  field.select()
+  status.textContent='已选中复现步骤，可手动复制。'
+ }
 }
 function download(){
  const best=loadWinner()
@@ -364,6 +405,7 @@ canvas.onclick=async e=>{
   case 'advance':return advance()
   case 'back':return report()
   case 'award':return awards()
+  case 'copy':return copyRoute()
   case 'save':return download()
   case 'reset':return home()
   case 'skip':return skip()
