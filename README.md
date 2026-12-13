@@ -4,11 +4,11 @@
 
 深圳 Proof of Intelligence Ideathon，赛道一 Build a Subnet，个人参赛 [@jakelihua](https://github.com/jakelihua)。
 
-[设计提案](PROPOSAL.md)　[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[下载离线原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
+[设计提案](PROPOSAL.md)　[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[在线试玩 MVP](https://jakelihua.github.io/BranchProof/)　[离线包 ZIP](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
 
 ## 用 20 秒看懂
 
-下载仓库里的 `index.html`，用 Chrome、Edge 或 Safari 打开。点一次「看一次 AI 试玩」，观察第六条路线中阿遥的回答。无需联网、钱包或密钥。
+打开[在线演示](https://jakelihua.github.io/BranchProof/)，点「看一次 AI 试玩」，观察第六条路线中阿遥的回答。无需登录、钱包或密钥。现场断网时可提前下载离线包，解压后用浏览器打开 `index.html`。
 
 ![工作室收到的阿遥记忆问题复现报告](docs/report.png)
 
@@ -19,7 +19,7 @@
 
 ## 第 7 页的数据可以自己重算
 
-[下载独立复测页](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/paired.html)并打开。1,000 轮本机模拟中，有 363 轮初测没发现阿遥失忆。给两组各 90 条追加路线，70 轮仅协作组找到，73 轮仅原方法找到。可选任一轮导出完整记录。[实验方法与限制](docs/paired.md)
+[在线复测](https://jakelihua.github.io/BranchProof/paired.html)。1,000 轮本机模拟中，有 363 轮初测没发现阿遥失忆。给两组各 90 条追加路线，70 轮仅协作组找到，73 轮仅原方法找到。可选任一轮导出完整记录。[实验方法与限制](docs/paired.md)
 
 ## 实现范围
 

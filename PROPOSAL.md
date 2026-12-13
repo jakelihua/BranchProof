@@ -3,7 +3,7 @@
 
 深圳 Proof of Intelligence Ideathon，2026 年 12 月 13 日。赛道一 Build a Subnet。个人参赛者 [@jakelihua](https://github.com/jakelihua)。
 
-[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[下载可离线打开的原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[查看项目源码和运行说明](README.md)
+[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[在线试玩 MVP](https://jakelihua.github.io/BranchProof/)　[离线包 ZIP](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)　[查看项目源码和运行说明](README.md)
 
 ### 工作室需要什么
 
@@ -88,7 +88,7 @@ A 来自一次模型实测，其余三项是用于验证规则的模拟对照。
 
 ### 工作室初测没找到阿遥失忆，换方法能找到吗？
 
-[复测 1,000 轮](docs/paired.md)，有 363 轮初测漏掉阿遥失忆。在这些轮次里，原方法和协作组从同样的记录出发，各再试 90 条路线。70 轮仅协作组找到，73 轮仅原方法找到，170 轮双方都找到，50 轮两边都没找到。可以[下载复测页](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/paired.html)直接核对。第 30021 轮协作组第 63 条路线触发失忆，第 30000 轮则只有原方法找到。
+[复测 1,000 轮](docs/paired.md)，有 363 轮初测漏掉阿遥失忆。在这些轮次里，原方法和协作组从同样的记录出发，各再试 90 条路线。70 轮仅协作组找到，73 轮仅原方法找到，170 轮双方都找到，50 轮两边都没找到。可以[在线复测](https://jakelihua.github.io/BranchProof/paired.html)直接核对。第 30021 轮协作组第 63 条路线触发失忆，第 30000 轮则只有原方法找到。
 
 这说明更换搜索方法有时能补漏。就这个案例而言，协作组总体为 240 次，原方法为 243 次。两组搜索预算相同，尚未比较实际运行成本。正式试点需要固定总预算，并以最佳本地策略作对照。
 
