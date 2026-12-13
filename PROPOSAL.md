@@ -6,6 +6,10 @@
 
 [在线试玩](https://jakelihua.github.io/BranchProof/)　[现场动态路演](https://jakelihua.github.io/BranchProof/pitch.html)　[路演 PDF](BranchProof.pdf)　[下载 PPT](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[验证代码](island/model.js)
 
+## 评委可现场复核的结果
+
+点「开始全自动教程」，约 35 秒会自动走完一轮验证和另外两组打分对照。教程结束后，报告提供四步复现路线、故障版的实际台词和正常版的预期台词。可以跳过读档重跑、复制四步或下载 JSON。读档故障这一轮，故障版 2/2 出错、对照版 0/2 出错，四步的 A 获得 100 模拟分。下载该轮报告后，可在仓库根目录运行 `node test.cjs ~/Downloads/BranchProof-load.json` 重算结果。
+
 ## 1　我写了 192 项测试，还会漏掉什么？
 
 我独立开发《地球 Online：微光之岛》时，给游戏写过 192 项自动化测试。捡起漂流木，修好路牌，重新读档，再去找米娅。她说「你修好的路牌已经留在营地了。」这句台词让玩家知道，自己真的改变了这座岛。
