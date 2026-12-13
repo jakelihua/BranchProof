@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BranchProof · 微光之岛</title><meta name="theme-color" content="#fbfaf3">
+<title>BranchProof · AI 游戏测试子网</title><meta name="theme-color" content="#fffaee">
 <style>
 *{box-sizing:border-box}
-:root{--ink:#123d34;--muted:#47685d;--green:#11634f;--line:#cedbd2;--rust:#ae431d;--paper:#fbfaf3}
+:root{--ink:#081432;--muted:#3d5272;--green:#00695f;--line:#cedbd2;--rust:#ae431d;--paper:#fffaee}
 body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
 main{width:min(1180px,90%);margin:auto;min-height:100dvh;display:flex;flex-direction:column}
 header,footer,.buttons,.above,.tools{display:flex;align-items:center;justify-content:space-between;gap:15px}
@@ -51,7 +51,7 @@ th{font-weight:500;font-size:.86em;color:var(--muted)}td:last-child,th:last-chil
 @media(max-width:480px){#report .buttons{gap:9px}#report .buttons button{font-size:15px;padding:11px 12px}#report .buttons #save{padding-inline:1px;color:var(--green)}#report h1{font-size:27px}.route{gap:5px;font-size:15px}.controls button{font-size:14px;padding:7px 8px}.controls{gap:5px}td{font-size:14px;line-height:1.35}}
 </style></head>
 <body><main>
-<header><button id="home" aria-label="BranchProof 首页">BranchProof</button><small>《微光之岛》 · 剧情测试</small></header>
+<header><button id="home" aria-label="BranchProof 首页">BranchProof</button><small>AI 游戏测试子网</small></header>
 <div id="body" aria-live="polite"></div>
 <footer><span>游戏画面为实机截图。错误在独立模型中模拟，原游戏读档正常。</span><small>Bittensor 子网提案 · 本机运行</small></footer>
 </main>
@@ -199,7 +199,7 @@ function split(pic,content,id='front'){
 }
 function home(){
  ++gen;clearTimeout(timer);variant='load'
- split('sign','<div class="tag">独立开发者的剧情测试</div><h1>路牌修好了，<br>米娅还记得吗？</h1><p>我在测试版里藏了一个错误。<br>让 AI 试试，<b>米娅在哪一步忘了这块路牌？</b></p><div class="buttons">'+btn('run','开始自动测试　→','cta')+'<small>20 秒，自动播放</small></div>')
+ split('sign','<div class="tag">《微光之岛》的测试任务</div><h1>路牌修好了，<br>米娅还记得吗？</h1><p><b>修好的路牌，米娅不该让你再修一次。</b><br>看 AI 怎么试玩，再看验证者如何找出能重现问题的最短路线。</p><div class="buttons">'+btn('run','开始自动测试　→','cta')+'<small>20 秒，自动播放</small></div>')
 }
 function pathText(path){return '<div class="route">'+path.map(i=>'<span>'+(i===2||i===3?'<strong>'+actions[i]+'</strong>':actions[i])+'</span>').join('<i>→</i>')+'</div>'}
 function loadWinner(){return result.rows.find(x=>x.points)}
@@ -223,9 +223,9 @@ function draw(){
  const best=loadWinner()
  const frames=[
  ['field','AI 先学会修路牌',packet.agent.path,'AI 在模拟环境练习了 '+packet.agent.episodes+' 轮。修完直接去找米娅，她记得。'],
- ['sign','换个走法，再去找她',best.path,'我预设了三种走法。先看 A，修好路牌后多做了一次读档。'],
- ['sign','路牌还在，米娅却忘了',best.path,'<strong>故障模拟　「'+best.test.line+'」</strong><br>验证器重玩两次，两次都出现矛盾。'],
- ['meet','同样四步，换回正确版本',best.path,'<b>正确对照　「'+best.control.line+'」</b><br>同一路线再跑两次，矛盾都消失了。']
+ ['sign','矿工 A 多做了一步',best.path,'三位模拟矿工各试一种预设走法。A 修好路牌后，先读档再找米娅。'],
+ ['sign','路牌还在，米娅却忘了',best.path,'<strong>故障模拟　「'+best.test.line+'」</strong><br>验证者沿原路走了两次，两次都听到这句话。'],
+ ['meet','同样四步，换成对照版',best.path,'<b>对照版　「'+best.control.line+'」</b><br>同一路线再跑两次，矛盾都消失了。']
  ]
  const [pic,title,path,text]=frames[step]
  split(pic,'<div class="tag">0'+(step+1)+' / 04　'+['学习任务','探索分支','验证错误','检查对照'][step]+'</div><h1>'+title+'</h1>'+pathText(path)+'<p>'+text+'</p><div class="buttons">'+btn('ppause',paused?'继续':'暂停','minor')+btn('advance','下一步　→')+'</div>')
@@ -238,11 +238,11 @@ function report(){
  const win=loadWinner()
  if(!win){awards();return}
  const issue=variant==='load'?'重新读档':'看背包'
- split('meet','<div class="tag">开发者报告　/　路牌记忆</div><h1>「'+issue+'」让米娅忘了路牌</h1>'+pathText(win.path)+'<div class="pair"><div><span>测试版</span><strong>'+win.test.line+'</strong></div><div><span>正确对照</span><b>'+win.control.line+'</b></div></div><small>测试版 2 次都出错，正确对照 0 次出错。最短路线 4 步。</small><div class="buttons">'+btn('award','看谁得分　→','cta')+btn('skip','跳过'+(issue==='重新读档'?'读档':issue),'minor')+btn('save','下载报告')+'</div>','report')
+ split('meet','<div class="tag">开发者报告　/　路牌记忆</div><h1>「'+issue+'」让米娅忘了路牌</h1>'+pathText(win.path)+'<div class="pair"><div><span>测试版</span><strong>'+win.test.line+'</strong></div><div><span>对照版</span><b>'+win.control.line+'</b></div></div><small>测试版 2 次都出错，对照版 0 次出错。最短路线 4 步。</small><div class="buttons">'+btn('award','看谁得分　→','cta')+btn('skip','跳过'+(issue==='重新读档'?'读档':issue),'minor')+btn('save','下载报告')+'</div>','report')
 }
 function awards(){
  const win=loadWinner()
- canvas.innerHTML='<section id="awards"><div class="above"><strong>验证器判分　/　模拟积分</strong>'+btn('reset','回到首页')+'</div><h1>'+(win?win.id+' 获得 100 分，同一问题只奖一次':'没人重现错误，本轮不发分')+'</h1><p>换个触发条件，验证器会用同一批提交重新判分。</p><div class="controls">'+Object.keys(challenges).map(v=>'<button aria-pressed="'+(variant===v)+'" data-test="'+v+'">'+challenges[v]+'</button>').join('')+'</div><table><thead><tr><th>矿工</th><th>尝试</th><th>核验结果</th><th>得分</th></tr></thead><tbody>'+result.rows.map((x,i)=>'<tr class="'+(x.points?'win':'')+'"><td>'+x.id+'</td><td>'+packet.entries[i].strategy+'</td><td>'+x.reason+'</td><td>'+x.points+'</td></tr>').join('')+'</tbody></table><small>先锁定路线，再公开核验。只有通过测试和正确对照的最短路线得分，同长时先锁定者胜。</small><div class="tools">'+(win?btn('back','看复现步骤','minor'):btn('run','重新测试','minor'))+btn('save','下载本轮报告 ↓')+'</div></section>'
+ canvas.innerHTML='<section id="awards"><div class="above"><strong>验证者打分　/　模拟积分</strong>'+btn('reset','回到首页')+'</div><h1>'+(win?win.id+' 获得 100 分，同一问题只奖一次':'没人重现错误，本轮不发分')+'</h1><p>四份提交保持不变。换个条件，看看谁的路线最短。</p><div class="controls">'+Object.keys(challenges).map(v=>'<button aria-pressed="'+(variant===v)+'" data-test="'+v+'">'+challenges[v]+'</button>').join('')+'</div><table><thead><tr><th>矿工</th><th>尝试</th><th>核验结果</th><th>得分</th></tr></thead><tbody>'+result.rows.map((x,i)=>'<tr class="'+(x.points?'win':'')+'"><td>'+x.id+'</td><td>'+packet.entries[i].strategy+'</td><td>'+x.reason+'</td><td>'+x.points+'</td></tr>').join('')+'</tbody></table><small>先锁定路线，再公开核验。只有通过测试和对照版的最短路线得分，同长时先锁定者胜。</small><div class="tools">'+(win?btn('back','看复现步骤','minor'):btn('run','重新测试','minor'))+btn('save','下载本轮报告 ↓')+'</div></section>'
 }
 function download(){
  const best=loadWinner()
