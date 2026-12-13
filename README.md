@@ -1,16 +1,24 @@
-# BranchProof · 微光之岛
+# BranchProof 游戏测试子网
 
-**让 AI 试玩剧情分支，把出错的那几步交给开发者。**
+BranchProof 是一个 Bittensor 子网提案和可运行的本地原型。游戏工作室给出剧情规则，矿工用各自的 AI 探索玩家可能走的路线，验证者重放操作，把能复现剧情矛盾的最短步骤交给工作室。
 
-我独立开发《地球 Online：微光之岛》时写过 192 项自动化测试。可我没想到的路线，谁来试？
+[试玩 MVP](https://jakelihua.github.io/BranchProof/) · [现场动态路演](https://jakelihua.github.io/BranchProof/pitch.html) · [子网提案](PROPOSAL.md) · [路演 PDF](BranchProof.pdf) · [下载 PPTX](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx) · [讲稿](路演讲稿.md) · [离线包](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)
 
-[在线体验](https://jakelihua.github.io/BranchProof/) · [子网提案](PROPOSAL.md) · [路演 PDF](BranchProof.pdf) · [PPTX 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx) · [离线演示包](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)
+## 20 秒看懂一次测试
 
-## 20 秒看清问题
+我在独立开发《微光之岛》时写过 192 项自动化测试。如果玩家走了条我没想到的路，谁来试？
 
-1. 点「开始自动测试」。本机智能体学会修路牌，三个策略分别尝试不同的中间步骤。
-2. 报告里点「跳过重新读档」，检查米娅是否又能记起路牌。
-3. 回到报告，点「看谁得分」。换成看背包后忘记，赢家从 A 变成 C。关闭故障，所有人零分。可以下载每轮的 JSON 证据。
+1. 点「开始自动测试」。AI 学会拾木材、修路牌、找米娅。三位模拟矿工分别试一种预设走法。
+2. 看开发者报告。读档后，米娅又让你修路牌。点「跳过读档」，检查她的回答有什么变化。
+3. 回到报告，点「看谁得分」。换成看背包后忘记，赢家从 A 变成 C。关闭故障，所有人零分。可以下载每轮的 JSON 记录。
+
+## 为什么只奖励一条路线？
+
+A 和 B 都能触发读档错误。A 只走四步，B 多走了一步。验证者在测试版和对照版各重放两次，确认前者两次出错、后者零次出错，再选最短的有效路线。同一个问题只奖励一次。工作室可以保存这条路线，在下一版中复测。
+
+## 现场路演
+
+用 Chrome 打开「现场动态路演」或离线包中的「上台演示.html」。按 F 全屏、N 看讲稿、左右键翻页。第 4 页后按右箭头启动一次 20 秒试玩，报告出现后再按右箭头进入第 5 页。全程预计 3 分 32 秒。
 
 ## 本地运行和复核
 
@@ -29,6 +37,6 @@ node build.cjs
 
 192 项是《微光之岛》v0.4.5 阶段记录，截图来自 v0.4.6。实际游戏能正确记住路牌。参赛原型使用单独编写的小型状态模型，故意注入读档或背包记忆错误。没有公开旧作源代码、用户存档或密钥。
 
-本地运行 Q-learning、三种预设探索策略、凭证校验和重复执行。矿工、验证器和积分在同一浏览器内模拟，未部署链上子网。独立枚举测试覆盖 414 个合法动作前缀（含空路径和终点），其中 111 条完整路线。暂未证明多策略比单机更省钱。
+本地运行 Q-learning、三种预设探索策略、凭证校验和重复执行。矿工、验证者和积分在同一浏览器内模拟，未部署链上子网。独立枚举测试覆盖 414 个合法动作前缀（含空路径和终点），其中 111 条完整路线。暂未证明多策略比单机更省钱。
 
 深圳 Proof of Intelligence Ideathon · 赛道一 Build a Subnet · 个人参赛 [@jakelihua](https://github.com/jakelihua)
