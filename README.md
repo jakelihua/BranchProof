@@ -4,7 +4,7 @@
 
 深圳 Proof of Intelligence Ideathon，赛道一 Build a Subnet，个人参赛 [@jakelihua](https://github.com/jakelihua)。
 
-[设计提案](PROPOSAL.md)　[下载离线原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
+[设计提案](PROPOSAL.md)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[下载离线原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
 
 ## 用 20 秒看懂
 

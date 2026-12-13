@@ -3,7 +3,7 @@
 
 深圳 Proof of Intelligence Ideathon，2026 年 12 月 13 日。赛道一 Build a Subnet。个人参赛者 [@jakelihua](https://github.com/jakelihua)。
 
-[下载可离线打开的原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[查看项目源码和运行说明](README.md)
+[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[下载可离线打开的原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[查看项目源码和运行说明](README.md)
 
 ### 工作室需要什么
 
