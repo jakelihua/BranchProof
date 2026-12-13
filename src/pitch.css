@@ -141,3 +141,10 @@ dialog:has(.rv){width:min(760px,92vw);max-width:92vw}
  .pstage .inGame strong{font-size:17px}.ptell h1{font-size:21px}
 }
 @media(max-width:440px){.ptop .row{gap:9px}.ptop .row button{font-size:12px}.pbrand{gap:4px;font-size:16px}.gameTag{font-size:11px}.sheethead h1{font-size:20px}.sheethead .portrait{display:none}}
+
+#pitch .more-link,.why-copy .more-link{font-size:14px;color:#626279;display:flex;width:100%;margin-top:5px}
+#front{padding:22px 0 32px}.introCopy h1{font-size:clamp(32px,3.8vw,54px);line-height:1.32;letter-spacing:-1px}.introCopy p{font-size:clamp(15px,1.27vw,18px);color:#343440;max-width:25em}
+.introCopy blockquote{color:#545361;max-width:24em}.introAction{margin-top:26px}
+@media(min-width:961px){.introHero{grid-template-columns:45% 53%}.postcard{aspect-ratio:1.39}.introCopy{max-width:96%}}
+@media(max-width:720px){.introCopy h1{font-size:clamp(29px,7.9vw,37px)}.introCopy h1 br{display:block}.introAction{margin-top:0}.introHero{gap:16px}.postcard{aspect-ratio:1.8}#pnote{font-size:12px;padding:10px 0 16px}#front{padding-bottom:18px}.introCopy p{max-width:none}}
+@media(max-width:365px){.introAction{gap:9px}.introAction .cta{padding-inline:9px;font-size:15px}.introHero{gap:12px}.introAction span{font-size:11px}}

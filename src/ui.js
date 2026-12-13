@@ -125,7 +125,7 @@ function report(){
 }
 function download(){
  const rows=finished(),a=audit(),q=selfTest();
- const lines=['# 雾港末班船 · 分支验收报告','','原版 v'+META.game+' ｜ 对照 v'+META.control+' ｜ 画面种子 0427 ｜ 规则集 '+META.policy,'','共验证 '+rows.length+' / '+jobs.length+' 条提交，采纳 '+rows.filter(j=>j.points).length+' 个根因，合计 '+rows.reduce((s,j)=>s+j.points,0)+' 模拟分。','矿工身份与策略为预设或手工输入，验证和结算在本地执行，未接入测试网。','','每个根因的最短轨迹得 80 分，全局最短加 20 分，同长先验证者获奖。误报及重复为 0 分。','验证器保留样例自检通过 '+q.passed+' / '+q.total+'。两条常规基线命中 '+a.baselineHits+' 个根因。全量复核 '+a.paths+' 条路径、每条 2 个规则，对照版违规 '+a.controlFailures+' 次。','','## 复现步骤','','在同一 HTML 中点击「新建提交」，选择下方规则并按序设置动作。没有「等一班潮」时选「立即出发」。提交后点「证据」查看逐步对照。先重置，再按下列顺序验证可复现积分。'];
+ const lines=['# 雾港末班船 · BranchProof 剧情测试报告','','原版 v'+META.game+' ｜ 对照 v'+META.control+' ｜ 画面种子 0427 ｜ 规则集 '+META.policy,'','共验证 '+rows.length+' / '+jobs.length+' 条提交，采纳 '+rows.filter(j=>j.points).length+' 个根因，合计 '+rows.reduce((s,j)=>s+j.points,0)+' 模拟分。','矿工身份与策略为预设或手工输入，验证和结算在本地执行，未接入测试网。','','每个根因的最短轨迹得 80 分，全局最短加 20 分，同长先验证者获奖。误报及重复为 0 分。','验证器保留样例自检通过 '+q.passed+' / '+q.total+'。两条常规基线命中 '+a.baselineHits+' 个根因。全量复核 '+a.paths+' 条路径、每条 2 个规则，对照版违规 '+a.controlFailures+' 次。','','## 复现步骤','','在同一 HTML 中点击「新建提交」，选择下方规则并按序设置动作。没有「等一班潮」时选「立即出发」。提交后点「证据」查看逐步对照。先重置，再按下列顺序验证可复现积分。'];
  rows.forEach(j=>{
   const t=j.result,r=RULES[j.rule];
   lines.push('','## '+j.order+'. '+j.miner+' ｜ '+j.title+' ｜ '+j.status+' +'+j.points,'',r.key+' '+r.name+'。'+r.text,'',summary(j),'','动作 ID  '+j.path.join(' / '),'','原版 '+t.before+' → 对照 '+t.after+'。'+j.reason);

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>分支验收 · 让 AI 试玩游戏，找出剧情矛盾</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>BranchProof · 让 AI 试玩游戏，找出剧情矛盾</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f8fa"><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -219,6 +219,13 @@ dialog:has(.rv){width:min(760px,92vw);max-width:92vw}
  .pstage .inGame strong{font-size:17px}.ptell h1{font-size:21px}
 }
 @media(max-width:440px){.ptop .row{gap:9px}.ptop .row button{font-size:12px}.pbrand{gap:4px;font-size:16px}.gameTag{font-size:11px}.sheethead h1{font-size:20px}.sheethead .portrait{display:none}}
+
+#pitch .more-link,.why-copy .more-link{font-size:14px;color:#626279;display:flex;width:100%;margin-top:5px}
+#front{padding:22px 0 32px}.introCopy h1{font-size:clamp(32px,3.8vw,54px);line-height:1.32;letter-spacing:-1px}.introCopy p{font-size:clamp(15px,1.27vw,18px);color:#343440;max-width:25em}
+.introCopy blockquote{color:#545361;max-width:24em}.introAction{margin-top:26px}
+@media(min-width:961px){.introHero{grid-template-columns:45% 53%}.postcard{aspect-ratio:1.39}.introCopy{max-width:96%}}
+@media(max-width:720px){.introCopy h1{font-size:clamp(29px,7.9vw,37px)}.introCopy h1 br{display:block}.introAction{margin-top:0}.introHero{gap:16px}.postcard{aspect-ratio:1.8}#pnote{font-size:12px;padding:10px 0 16px}#front{padding-bottom:18px}.introCopy p{max-width:none}}
+@media(max-width:365px){.introAction{gap:9px}.introAction .cta{padding-inline:9px;font-size:15px}.introHero{gap:12px}.introAction span{font-size:11px}}
 </style></head>
 <body class="present">
 <header id="techHead"><div class="wrap">
@@ -263,41 +270,27 @@ dialog:has(.rv){width:min(760px,92vw);max-width:92vw}
 </main>
 <div id="pitch">
 <div class="ptop"><div class="pwrap">
-<button data-pitch="intro" class="pbrand" aria-label="分支验收首页"><span id="pmark"></span>分支验收 <small>BranchProof</small><span class="purpose">AI 游戏剧情测试</span></button>
-<div class="row"><button data-pitch="intro" id="toIntro" hidden>返回首页</button><button id="whyGame" data-pitch="why">为什么做</button><button data-pitch="more" data-icon="layout">技术详情</button></div>
+<button data-pitch="intro" class="pbrand" aria-label="BranchProof 首页"><span id="pmark"></span>BranchProof<span class="purpose">AI 游戏剧情测试</span></button>
+<div class="row"><button data-pitch="intro" id="toIntro" hidden>返回首页</button><button id="whyGame" data-pitch="why">项目说明</button></div>
 </div></div>
 <main id="front" class="pwrap">
 <div class="introHero">
 <section class="introCopy" aria-live="polite">
 <div id="letter">
-<span class="introTag">你是《雾港末班船》的开发者</span>
-<h1>玩家说，阿遥<br><em>把他忘了。</em></h1>
-<blockquote>“我在旧码头认识了阿遥。上船前想跟她道个别，她却说「初次见面」。我没留存档，只记得路上下过雨。”</blockquote>
-<p>明天就要发售了。你平时走栈桥，能重现吗？</p>
-<div class="introAction"><button class="cta" data-pitch="bridge" data-icon="play">先走栈桥试试</button></div>
-</div>
-<div id="ordinary" hidden>
-<span class="introTag">你的试玩结果　/　旧栈桥</span>
-<h1>奇怪，这一次<br><em>她认得你。</em></h1>
-<p>你在码头认识了阿遥，走过栈桥，在驿站避雨，最后去道别。阿遥的回答很正常。</p>
-<p>这一章有 <b>19,683</b> 种走法。玩家没留下存档，你不知道该从哪里查起。</p>
-<div class="introAction"><button class="cta" data-pitch="start" data-icon="route">让 AI 换路线试玩</button><span>自动演示 20 秒</span></div>
+<span class="introTag">《雾港末班船》试玩反馈</span>
+<h1>第二次见面，<br>她却说<em>初次见面。</em></h1>
+<blockquote>“我在码头认识了阿遥。上船前去道别，她却把我忘了。我没留存档，只记得下过雨。”</blockquote>
+<p>你是开发者。让 AI 试出哪条路会让阿遥忘了你。</p>
+<div class="introAction"><button class="cta" data-pitch="start" data-icon="play">看 AI 找出问题</button><span>20 秒自动演示</span></div>
 </div>
 </section>
 <div class="postcard"><div class="pic" id="coverPic"></div>
 <div class="gameTag" id="imageCaption">玩家发来的截图（模拟）</div>
 <div class="inGame"><div class="portrait"></div><div><b>阿遥 <small id="whichVisit">临别时的第二次见面</small></b><strong id="coverLine">初次见面。</strong></div><div class="qmark" id="coverMark">?</div></div>
 </div></div>
-<div id="simpleFlow">
-<div><i data-icon="file"></i><div><h2>你定剧情规则</h2><p>见过面，阿遥就该认得你。</p></div></div>
-<span data-icon="right"></span>
-<div><i data-icon="route"></i><div><h2>AI 换路线试玩</h2><p>哪种走法会让她忘了你？</p></div></div>
-<span data-icon="right"></span>
-<div><i data-icon="check"></i><div><h2>你拿到复现步骤</h2><p>按步骤查错，修好后再测一遍。</p></div></div>
-</div>
 </main>
 <main class="pwrap" id="story" hidden>
-<div class="ssteps"><span>你的试玩</span><i></i><span>AI 试玩</span><i></i><span>找到问题</span><i></i><span>修复验收</span></div>
+<div class="ssteps"><span>走栈桥</span><i></i><span>换路线</span><i></i><span>重现问题</span><i></i><span>验证修复</span></div>
 <div id="playing">
 <section class="pstage">
 <div class="pic" id="playPic"></div>
@@ -310,7 +303,7 @@ dialog:has(.rv){width:min(760px,92vw);max-width:92vw}
 <div class="pcontrols"><div><button data-pitch="pause" id="ppause"></button><span id="clockText"></span></div><button data-pitch="advance" id="padvance">下一步</button></div>
 </main>
 <main class="pwrap" id="finalSheet" hidden></main>
-<div id="pnote" class="pwrap">Bittensor 剧情测试子网原型　·　重放 DeepSeek 记录，节点与积分为本机模拟。</div>
+<div id="pnote" class="pwrap">Bittensor 剧情测试子网原型　·　重放 DeepSeek 试玩记录，积分为模拟值。</div>
 </div>
 <dialog id="dialog" aria-labelledby="dialogtitle"><div class="modalhead head"><h2 id="dialogtitle"></h2><button class="close" aria-label="关闭" data-act="close" data-icon="x"></button></div><div class="modalbody" id="content"></div></dialog>
 <div id="notice" hidden class="notice" role="status"></div>
@@ -866,7 +859,7 @@ function report(){
 }
 function download(){
  const rows=finished(),a=audit(),q=selfTest();
- const lines=['# 雾港末班船 · 分支验收报告','','原版 v'+META.game+' ｜ 对照 v'+META.control+' ｜ 画面种子 0427 ｜ 规则集 '+META.policy,'','共验证 '+rows.length+' / '+jobs.length+' 条提交，采纳 '+rows.filter(j=>j.points).length+' 个根因，合计 '+rows.reduce((s,j)=>s+j.points,0)+' 模拟分。','矿工身份与策略为预设或手工输入，验证和结算在本地执行，未接入测试网。','','每个根因的最短轨迹得 80 分，全局最短加 20 分，同长先验证者获奖。误报及重复为 0 分。','验证器保留样例自检通过 '+q.passed+' / '+q.total+'。两条常规基线命中 '+a.baselineHits+' 个根因。全量复核 '+a.paths+' 条路径、每条 2 个规则，对照版违规 '+a.controlFailures+' 次。','','## 复现步骤','','在同一 HTML 中点击「新建提交」，选择下方规则并按序设置动作。没有「等一班潮」时选「立即出发」。提交后点「证据」查看逐步对照。先重置，再按下列顺序验证可复现积分。'];
+ const lines=['# 雾港末班船 · BranchProof 剧情测试报告','','原版 v'+META.game+' ｜ 对照 v'+META.control+' ｜ 画面种子 0427 ｜ 规则集 '+META.policy,'','共验证 '+rows.length+' / '+jobs.length+' 条提交，采纳 '+rows.filter(j=>j.points).length+' 个根因，合计 '+rows.reduce((s,j)=>s+j.points,0)+' 模拟分。','矿工身份与策略为预设或手工输入，验证和结算在本地执行，未接入测试网。','','每个根因的最短轨迹得 80 分，全局最短加 20 分，同长先验证者获奖。误报及重复为 0 分。','验证器保留样例自检通过 '+q.passed+' / '+q.total+'。两条常规基线命中 '+a.baselineHits+' 个根因。全量复核 '+a.paths+' 条路径、每条 2 个规则，对照版违规 '+a.controlFailures+' 次。','','## 复现步骤','','在同一 HTML 中点击「新建提交」，选择下方规则并按序设置动作。没有「等一班潮」时选「立即出发」。提交后点「证据」查看逐步对照。先重置，再按下列顺序验证可复现积分。'];
  rows.forEach(j=>{
   const t=j.result,r=RULES[j.rule];
   lines.push('','## '+j.order+'. '+j.miner+' ｜ '+j.title+' ｜ '+j.status+' +'+j.points,'',r.key+' '+r.name+'。'+r.text,'',summary(j),'','动作 ID  '+j.path.join(' / '),'','原版 '+t.before+' → 对照 '+t.after+'。'+j.reason);
@@ -1293,20 +1286,11 @@ function tryBridge(){
  const path=witness.slice();path[2]=0;
  return nightCheck(path)
 }
-function introState(bridge){
- $('#front').classList.toggle('tried',bridge);
- $('#ordinary').hidden=!bridge;$('#letter').hidden=bridge;$('#toIntro').hidden=!bridge;
- field('imageCaption',bridge?'你的试玩　·　走旧栈桥':'玩家发来的截图（模拟）');
- field('whichVisit',bridge?'走过栈桥，再次见面':'临别时的第二次见面');
- field('coverLine',bridge?tryBridge().original[qaIndex]+'。':'初次见面。');
- field('coverMark',bridge?'✓':'?');
- if(bridge){$('#ordinary .cta').focus({preventScroll:true});window.scrollTo(0,0)}
-}
 function whyGame(){
- show('为什么做分支验收？','<div class="why-copy"><h3>一句台词，够你把问题再玩出来吗？</h3><p>我做过独立叙事游戏，写过角色记忆和自动化测试。“初次见面”这句话本身没错。只有知道两人之前见过，你才知道故事穿帮了。</p><p>玩家可能没有存档，开发者却得弄清楚，做了哪些选择才能再看到这句错话。分支验收让 AI 尝试不同走法，再由程序逐步重玩，交给工作室一份能照着走的测试报告。</p><h3>谁来找，谁来检查？</h3><p>工作室出题。用 AI 提交路线的测试者叫矿工，负责重玩的程序叫验证器。第一个证明新问题的人获得奖励。</p><p>《雾港末班船》和玩家留言是虚构示例。演示重放已有模型记录，修复版由开发者预先提供。节点和积分在本机模拟。</p><button class="cta" data-pitch="closeWhy">回到试玩</button></div>')
+ show('BranchProof 是做什么的？','<div class="why-copy"><p>游戏工作室收到一张台词截图，却不知道玩家是怎么走到这一步的。AI 尝试不同的选择，程序重玩确认，再把出错的步骤交给开发者。</p><h3>为什么用 Bittensor？</h3><p>让不同的测试者用自己的方法找错。提交路线的人叫矿工，重玩检查的程序叫验证器。第一个证明新问题的人拿奖励。</p><p>这段故事和玩家反馈是为演示编写的。网页重放已保存的 DeepSeek 路线。修复版由开发者提供，节点和积分在本机模拟。</p><button class="cta" data-pitch="closeWhy">回到演示</button><button class="more-link" data-pitch="more">查看技术详情</button></div>')
 }
 function returnFront(){
- changeView('front');introState(false);
+ changeView('front');
  if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
 }
 function startPitch(){
@@ -1336,14 +1320,14 @@ function showPitchStep(){
    note.innerHTML='<div class="peyebrow">'+tag+'</div><h1>'+title+'</h1>'+(explanation?'<p>'+explanation+'</p>':'')+extra;
    note.getAnimations().forEach(a=>{a.cancel();a.play()})
   };
-  if(section===0)scene('你的试玩　·　走旧栈桥','阿遥',tryBridge().original[qaIndex]+'。','开发者第一次尝试','走栈桥，她认得你。','在驿站避过雨，你回去道别，一切正常。玩家没有存档，让 AI 换路线试试。');
-  if(section===1)scene('另一种走法　·　乘缆车','玩家的选择','乘缆车，再到驿站避雨。','重放 DeepSeek 提交的选择','AI 提出了 6 条路线','程序逐条重玩。只要阿遥把见过的人当成陌生人，就记下这条路线。','<div class="routeTiles">'+storedPaths.map((_,i)=>'<div>路线 '+(i+1)+'<b>待检查</b></div>').join('')+'</div>');
+  if(section===0)scene('你的试玩　·　走旧栈桥','阿遥',tryBridge().original[qaIndex]+'。','你先试了一遍','走栈桥，她认得你。','认识阿遥，走过栈桥，在驿站避雨。再去道别时，她还记得你。');
+  if(section===1)scene('另一种走法　·　乘缆车','玩家的选择','乘缆车，再到驿站避雨。','重放 DeepSeek 提交的选择','AI 换了 6 种走法','程序逐条重玩，检查阿遥会不会把熟人当成陌生人。','<div class="routeTiles">'+storedPaths.map((_,i)=>'<div>路线 '+(i+1)+'<b>待检查</b></div>').join('')+'</div>');
   if(section===2){
-   const issue=v.checks[testedIndex];scene('再次拜访　·　原版','阿遥',issue.original[qaIndex]+'。','第 '+(testedIndex+1)+' 条路线重现了玩家的问题','换成缆车，她就忘了你。','跟你刚才的走法相比，只有去程变了。我们找到了一种能重现问题的走法。','<div class="verpair"><div class="ok">你走栈桥<strong>「'+tryBridge().original[qaIndex]+'」</strong></div><div class="wrong">AI 乘缆车<strong>「'+issue.original[qaIndex]+'」</strong></div></div>');
+   const issue=v.checks[testedIndex];scene('再次拜访　·　原版','阿遥',issue.original[qaIndex]+'。','第 '+(testedIndex+1)+' 条路线重现了玩家的问题','换成缆车，她就忘了你。','仍然去驿站避雨。只改了去程，玩家遇到的问题就出现了。','<div class="verpair"><div class="ok">你走栈桥<strong>「'+tryBridge().original[qaIndex]+'」</strong></div><div class="wrong">AI 乘缆车<strong>「'+issue.original[qaIndex]+'」</strong></div></div>');
   }
   if(section===3){
    const issue=nightCheck(witness);
-   scene('再次拜访　·　修复版','阿遥',issue.control[qaIndex]+'。','验收开发者提供的修复版','再坐一次缆车，她认出你了。','开发者修好游戏后，程序用刚才出错的路线，再测一遍。',dialoguePair(issue));
+   scene('再次拜访　·　修复版','阿遥',issue.control[qaIndex]+'。','验收开发者提供的修复版','再坐一次缆车，她认出你了。','开发者修好游戏后，程序把刚才出错的路线重玩一遍。',dialoguePair(issue));
    certForPitch()
   }
  }
@@ -1376,7 +1360,7 @@ function showPaper(){
  '<p class="sheetdesc" id="sheetMessage"></p>'+
  '<div id="paperCompare"></div><div class="stepsCaption"><h2>哪些选择会让阿遥失忆？</h2><span>9 步里，只需固定这 '+c.keep.length+' 步。</span></div><ol class="keyPath" id="shortPath"></ol>'+
  '<div class="sheetend"><p id="shortSummary" aria-live="polite"></p><button class="btn" data-pitch="swap" id="swapRide"></button></div></article>'+
- '<div class="reportlinks"><button data-pitch="start">'+icon('rotate')+'再看一遍</button><button data-pitch="save">'+icon('download')+'下载测试报告</button><button class="cta" data-reward>谁拿奖励？'+icon('right')+'</button></div>';
+ '<div class="reportlinks"><button data-pitch="start">'+icon('rotate')+'重看</button><button data-pitch="save">'+icon('download')+'下载报告</button><button class="cta" data-reward>谁拿奖励？'+icon('right')+'</button></div>';
  paintPaper()
 }
 function paintPaper(){
@@ -1385,11 +1369,11 @@ function paintPaper(){
  const result=nightCheck(p);
  $('#paperCompare').innerHTML=dialoguePair(result,changed);
  $('.sheethead h1').textContent=changed?'改走栈桥，原版也认出了你':'乘缆车后在驿站避雨，阿遥忘了你';
- field('sheetMessage',changed?'这正是你最初没遇到问题的原因。再换回缆车，就能看到两个版本的区别。':'第 6 条路线重现了截图里的对话。开发者可以照着下面的步骤查错，以后发版前再测一次。');
+ field('sheetMessage',changed?'这正是你最初没遇到问题的原因。再换回缆车，就能看到两个版本的区别。':'第 6 条路线重现了问题。保留下面四个选择，下一版还能照着测。');
  $('.stepsCaption h2').textContent=changed?'你的对照路线':'怎样重现这个问题？';
  $('.stepsCaption span').textContent=changed?'其他选择和原路线一样。':'9 步里，只需固定这 '+c.keep.length+' 步。';
  $('#shortPath').innerHTML=c.keep.map((j,k)=>'<li style="'+(changed&&j===c.flip?'background:#e7f5ed;color:#147351;border-color:#b2dcc8':'')+'">'+('第 '+(j+1)+' 步　')+VOYAGE[j][p[j]+1]+'</li>').join(icon('right'));
- field('shortSummary',changed?'这次原版也认出了玩家。换成栈桥，记忆错误就消失了。':'其余 5 步各有 3 种选法。系统试完 '+c.ways+' 种组合，原版每次都出错，修复版全部通过。');
+ field('shortSummary',changed?'这次原版也认出了玩家。换成栈桥，记忆错误就消失了。':'其余选择共 '+c.ways+' 种组合。原版全部出错，修复版全部通过。');
  field('swapRide',changed?'恢复乘缆车':'改走栈桥试试');
 }
 function downloadPaper(){
@@ -1401,7 +1385,6 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-pitch]')?.dataset.pitch;
  switch(a){
   case 'intro':returnFront();break;
-  case 'bridge':introState(true);break;
   case 'why':whyGame();break;
   case 'closeWhy':dialog.close();break;
   case 'start':startPitch();break;
@@ -1419,9 +1402,9 @@ document.addEventListener('keydown',e=>{
  if(v.screen==='story'&&['ArrowLeft','ArrowRight',' '].includes(e.key)){
   e.preventDefault();
   if(e.key===' ')pausePitch();else jumpPitch(e.key==='ArrowLeft'?-1:1);
- }else if(v.screen==='front'&&e.key==='ArrowRight'){e.preventDefault();if($('#ordinary').hidden)introState(true);else startPitch()}
+ }else if(v.screen==='front'&&e.key==='ArrowRight'){e.preventDefault();startPitch()}
  else if(e.key==='ArrowRight'&&v.screen==='finalSheet'){e.preventDefault();$('[data-reward]').click()}
- else if(e.code==='Space'&&v.screen==='front'&&e.target.tagName!=='BUTTON'){e.preventDefault();if($('#ordinary').hidden)introState(true);else startPitch()}
+ else if(e.code==='Space'&&v.screen==='front'&&e.target.tagName!=='BUTTON'){e.preventDefault();startPitch()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&viewPitch.screen==='story'&&!viewPitch.paused)pausePitch()});
 if(['#agent','#lab','#bench'].includes(location.hash)){

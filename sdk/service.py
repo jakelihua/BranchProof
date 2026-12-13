@@ -194,7 +194,7 @@ def serve():
     try:
         if not asyncio.run(server.bridge.run(dict(provider='probe',theme=0,seed=427,history=[])))['verified']:raise RuntimeError()
         url='http://'+server.target+'/'
-        print('分支验收 · Bittensor SDK 本机传输自检通过',flush=True)
+        print('BranchProof · Bittensor SDK 本机传输自检通过',flush=True)
         print(url,flush=True)
         print('关闭演示请按 Control + C。密钥仅供当前进程使用。',flush=True)
         if '--no-browser' not in sys.argv:webbrowser.open(url)

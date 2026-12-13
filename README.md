@@ -1,4 +1,4 @@
-# 分支验收 BranchProof
+# BranchProof
 
 **让 AI 试玩游戏，找出剧情矛盾。** 工作室拿到一条能重玩的问题路线，修完后还可以用它验收新版本。
 
@@ -6,16 +6,16 @@
 
 [设计提案](PROPOSAL.md)　[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[在线试玩 MVP](https://jakelihua.github.io/BranchProof/)　[离线包 ZIP](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
 
-## 先扮演一次游戏开发者
+## 点一次，看 20 秒演示
 
-打开[在线演示](https://jakelihua.github.io/BranchProof/)。玩家说阿遥忘了他，只留下了一张截图。点「先走栈桥试试」，她却认得你。再点「让 AI 换路线试玩」，用 20 秒看第六条路线怎样重现玩家反馈。无需登录、钱包或密钥。现场断网时可提前下载离线包，解压后用浏览器打开 `index.html`。
+打开[在线演示](https://jakelihua.github.io/BranchProof/)，点「看 AI 找出问题」。走栈桥时阿遥记得玩家。看看第六条路线换了什么，为什么她又说了“初次见面”。演示会自动停在工作室的复现报告。无需登录、钱包或密钥。现场断网时可提前下载离线包，解压后用浏览器打开 `index.html`。
 
 ![工作室收到的阿遥记忆问题复现报告](docs/report.png)
 
 - 点「改走栈桥试试」只换一次交通方式，观察阿遥是否还记得你。
 - 点「谁拿奖励？」查看四笔模拟提交的重放、去重与积分结果。
 - 接着点「如果裁判作弊呢？」。两名裁判否认 A 的发现时，积分暂停发放。点「重玩 A 的路线，查清谁判错了」看复核结果。也可切换到「一人偷懒」，看对照题如何识别误判。
-- 点「技术详情」查看模型回执、同预算搜索实验和另一个短路线计分样例。
+- 点「项目说明」里的「查看技术详情」，查看模型回执、同预算搜索实验和另一个短路线计分样例。
 
 ## 第 7 页的数据可以自己重算
 
