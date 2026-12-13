@@ -1,10 +1,16 @@
 # BranchProof
 
-**让 AI 试玩游戏，找出剧情矛盾。** 工作室拿到一条能重玩的问题路线，修完后还可以用它验收新版本。
+**让 AI 自动试玩游戏的不同分支，找出剧情矛盾。** 工作室拿到一条能重玩的问题路线，修完后还可以用它验收新版本。
 
 深圳 Proof of Intelligence Ideathon，赛道一 Build a Subnet，个人参赛 [@jakelihua](https://github.com/jakelihua)。
 
 [设计提案](PROPOSAL.md)　[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[在线试玩 MVP](https://jakelihua.github.io/BranchProof/)　[离线包 ZIP](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
+
+## 从真实游戏到现场演示
+
+《博德之门 3》的[官方更新说明](https://baldursgate3.game/news/patch-2-now-live_89)记录过一个剧情错误。玩家还没和拉斐尔达成交易，队友盖尔就已经开始评论这笔交易。角色说的话和玩家做过的事对不上。
+
+为了现场演示，我写了一个更小的游戏《雾港末班船》，让角色忘记已经发生的事。下面的测试数据都来自这个自制样本。
 
 ## 点一次，看 20 秒演示
 

@@ -56,7 +56,7 @@ function tryBridge(){
  return nightCheck(path)
 }
 function whyGame(){
- show('BranchProof 是做什么的？','<div class="why-copy"><p>游戏工作室收到一张台词截图，却不知道玩家是怎么走到这一步的。AI 尝试不同的选择，程序重玩确认，再把出错的步骤交给开发者。</p><h3>为什么用 Bittensor？</h3><p>让不同的测试者用自己的方法找错。提交路线的人叫矿工，重玩检查的程序叫验证器。第一个证明新问题的人拿奖励。</p><p>这段故事和玩家反馈是为演示编写的。网页重放已保存的 DeepSeek 路线。修复版由开发者提供，节点和积分在本机模拟。</p><button class="cta" data-pitch="closeWhy">回到演示</button><button class="more-link" data-pitch="more">查看技术详情</button></div>')
+ show('BranchProof 是做什么的？','<div class="why-copy"><p>游戏工作室收到一张台词截图，却不知道玩家是怎么走到这一步的。AI 尝试不同的选择，程序重玩确认，再把出错的步骤交给开发者。</p><h3>赛道一 · 为什么设计 Bittensor 子网？</h3><p>同一章游戏，有的 AI 走栈桥，有的坐缆车。工作室出题，矿工用自己的 AI 找路线，验证器照着重玩。谁先证明阿遥忘了玩家，谁得分。重复提交同一个问题没有奖励。</p><p>这段故事和玩家反馈是为演示编写的。网页重放已保存的 DeepSeek 路线。修复版由开发者提供，节点和积分在本机模拟。</p><button class="cta" data-pitch="closeWhy">回到演示</button><button class="more-link" data-pitch="more">查看技术详情</button></div>')
 }
 function returnFront(){
  changeView('front');
