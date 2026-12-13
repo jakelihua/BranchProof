@@ -2,6 +2,7 @@
 'use strict'
 const actions=['拾木材','修路牌','重新读档','看背包','找米娅']
 const challenges={load:'读档后忘记',bag:'看背包后忘记',clean:'关闭故障'}
+const searchStrategies={breadth:'短路线优先',repaired:'已修路牌优先'}
 const task='island/signpost/v2', rule='REPAIRED_SIGN/ASK_AGAIN', limit=5
 const correct='你修好的路牌已经留在营地了。', wrong='去修好那块路牌吧。'
 function play(path,variant='clean'){
@@ -69,29 +70,46 @@ async function digest(round,entry){
   return Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,'0')).join('')
 }
 function nonce(){return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).join('-')}
-async function prepare(){
-  const agent=train(),round=nonce()
-  const entries=proposals(agent.path).map(row=>({...row,salt:nonce()}))
+async function lockEntries(proposed){
+  const round=nonce()
+  const entries=proposed.map(row=>({...row,salt:nonce()}))
   const seals=await Promise.all(entries.map(async e=>({id:e.id,hash:await digest(round,e)})))
+  return {task,rule,round,entries,seals}
+}
+async function prepare(){
+  const agent=train()
+  const packet=await lockEntries(proposals(agent.path))
+  const {entries,seals}=packet
   seals[3].hash=seals[0].hash
   entries[3].salt=entries[0].salt
-  return {task,rule,round,agent,entries,seals}
+  return {...packet,agent}
 }
-// Exhaustive oracle for offline validation and comparison only. Not used by miners.
-function baseline(variant){
-  let tested=0
-  const queue=[[]]
-  for(const path of queue){
-    const result=play(path,variant)
+// The search receives observations from the executor, independent of the fault setting.
+function searchRoutes(replay,budget=Infinity,strategy='breadth'){
+  if(budget!==Infinity&&(!Number.isSafeInteger(budget)||budget<1))throw RangeError('执行预算须为正整数')
+  if(!Object.hasOwn(searchStrategies,strategy))throw Error('未知搜索策略')
+  let executed=0,tested=0
+  const pending=[[]], repaired=[]
+  let nextPending=0,nextRepaired=0
+  while(nextRepaired<repaired.length||nextPending<pending.length){
+    if(executed===budget)return {path:null,executed,tested,status:'budget'}
+    const path=nextRepaired<repaired.length?repaired[nextRepaired++]:pending[nextPending++]
+    executed++
+    const result=replay(path)
     if(!result)continue
     if(result.line){
       tested++
-      if(result.error)return {path,tested}
+      if(result.error)return {path,executed,tested,status:'found'}
     }else if(path.length<limit){
+      const queue=strategy==='repaired'&&result.sign?repaired:pending
       for(let i=0;i<actions.length;i++)queue.push([...path,i])
     }
   }
-  return {path:null,tested}
+  return {path:null,executed,tested,status:'exhausted'}
+}
+function baseline(variant){
+  const {path,tested}=searchRoutes(path=>play(path,variant))
+  return {path,tested}
 }
 async function judge(packet,variant='load'){
   if(!Object.hasOwn(challenges,variant)||packet.task!==task||packet.rule!==rule)throw Error('任务不匹配')
@@ -129,4 +147,21 @@ async function experiment(){
   for(const v of Object.keys(challenges))results[v]=await judge(packet,v)
   return {packet,results}
 }
-if(typeof module!=='undefined')module.exports={actions,challenges,train,play,judge,prepare,baseline,experiment,digest}
+async function searchExperiment(variant,budget,strategy='breadth'){
+  if(!Object.hasOwn(challenges,variant))throw Error('任务不匹配')
+  const search={variant,budget,strategy,...searchRoutes(path=>play(path,variant),budget,strategy)}
+  if(!search.path)return {search}
+  const packet=await lockEntries([{id:'搜索器',strategy:searchStrategies[strategy],path:search.path}])
+  return {search,packet,result:await judge(packet,variant)}
+}
+async function compareStrategies(budget){
+  const runs=[]
+  for(const strategy of Object.keys(searchStrategies)){
+    for(const variant of Object.keys(challenges)){
+      const {search,result}=await searchExperiment(variant,budget,strategy)
+      runs.push({...search,verified:result?.rows[0].eligible??false})
+    }
+  }
+  return runs
+}
+if(typeof module!=='undefined')module.exports={actions,challenges,train,play,judge,prepare,baseline,experiment,digest,searchRoutes,searchExperiment,compareStrategies}

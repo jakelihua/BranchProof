@@ -32,6 +32,22 @@ button:hover{color:#994017}button:focus-visible{outline:3px solid #b54f13;outlin
 .workflow li+li::before{content:"→";color:var(--green);margin-right:11px}
 .example{font-size:clamp(15px,1.28vw,18px);line-height:1.6}
 #front .example+.buttons{margin-top:21px}
+#search-link{font-size:17px;color:var(--green)}
+#search-link:hover{text-decoration:underline}
+#search{width:min(100%,820px);margin:0 auto;padding:28px 0}
+#search h1{font-size:clamp(29px,4vw,48px)}
+#search p{font-size:clamp(16px,1.45vw,20px);max-width:none}
+#search form{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:23px 0}
+#search label{display:grid;gap:4px;font-size:15px;font-weight:650}
+#search select{max-width:100%;min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:white;font:inherit;color:var(--ink)}
+#search form button{min-height:44px;padding:8px 17px;font-size:17px}
+#search form button:disabled{opacity:.6;cursor:wait}
+#search-output{margin-top:16px}
+#search-output h2{font-size:clamp(23px,3vw,32px);margin:0 0 5px}
+#search-output .tools{justify-content:flex-start}
+#search-comparison td,#search-comparison th{text-align:left;width:33.33%;vertical-align:top}
+#search-comparison td small{display:block}
+#search-comparison tfoot td{font-weight:650}
 @keyframes reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .route{font-size:clamp(16px,1.64vw,23px);font-weight:650;line-height:1.8;padding:15px 0;margin:12px 0 18px;border-block:1px solid var(--line);display:flex;gap:.55em;align-items:center;flex-wrap:wrap}
 .route mark{padding:0 .4em;border-radius:5px;background:#fce3cb;color:#8f3519;font-weight:760}
@@ -88,6 +104,7 @@ const pics=/*PICS*/
 const canvas=document.getElementById('body')
 const label={field:'拾取漂流木',sign:'修好营地的归途路牌',meet:'在营地找米娅'}
 const modeOrder=['load','bag','clean']
+const quickStepMs=2500
 const stages=[
  ['学习正常路线',3500],['插入读档动作',4200],['重放故障版',3900],['重放正常对照版',3900],
  ['查看复现报告',4300],['去掉读档试一次',3700],['读档故障打分',4700],['换成背包故障',3200],['关闭故障',3200]
@@ -105,7 +122,7 @@ function split(pic,content,id='front'){
 }
 function home(){
  ++gen;clearTimeout(timer);variant='load';tutorial=false;completed=false;showProgress()
- split('sign','<div class="tag">给游戏工作室的 AI 测试原型</div><h1>让 AI 找剧情 Bug，<br>把复现步骤交给你</h1><p class="product-context">发版前，工作室会反复跑写好的测试路线。玩家临时读档或换道具，就可能走到用例没覆盖的剧情分支。</p><ol class="workflow" aria-label="测试流程"><li>工作室定规则</li><li>AI 分头试走法</li><li>验证者重放</li></ol><p class="example"><b>试玩示例：《微光之岛》</b><br>修好路牌后读档，米娅还记得吗？</p><div class="buttons">'+btn('tutorial','开始全自动教程　→','cta')+btn('run','20 秒快速演示','minor')+'<small>教程约 35 秒</small></div>')
+ split('sign','<div class="tag">给游戏工作室的 AI 测试原型</div><h1>让 AI 找剧情 Bug，<br>把复现步骤交给你</h1><p class="product-context">发版前，工作室会反复跑写好的测试路线。玩家临时读档或换道具，就可能走到用例没覆盖的剧情分支。</p><ol class="workflow" aria-label="测试流程"><li>工作室定规则</li><li>AI 分头试走法</li><li>验证者重放</li></ol><p class="example"><b>试玩示例：《微光之岛》</b><br>修好路牌后读档，米娅还记得吗？</p><div class="buttons">'+btn('tutorial','开始全自动教程　→','cta')+btn('run','10 秒快速演示','minor')+btn('search-link','限预算自动找路线 →')+'</div>')
 }
 function pathText(path,addedStep){
  return '<div class="route">'+path.map((action,index)=>{
@@ -113,6 +130,74 @@ function pathText(path,addedStep){
   const arrow=index?'<i aria-hidden="true" style="--beat:'+index+'">→</i>':''
   return arrow+'<'+tag+' style="--beat:'+index+'">'+actions[action]+'</'+tag+'>'
  }).join('')+'</div>'
+}
+function openSearch(){
+ ++gen
+ clearTimeout(timer)
+ tutorial=false
+ showProgress()
+ canvas.innerHTML=`<section id="search">
+  <div class="tag">《微光之岛》 · 本地搜索</div>
+  <h1>给定预算，让程序自己找路线</h1>
+  <p>搜索器从最短走法开始试，发现米娅要求重修后，把路线交给验证者。验证者在两版各重放两次。</p>
+  <form>
+    <label>待测模型<select name="variant">${Object.entries(challenges).map(([value,title])=>'<option value="'+value+'">'+title+'</option>').join('')}</select></label>
+    <label>最多执行次数<select name="budget"><option value="30">30 次</option><option value="100" selected>100 次</option><option value="600">600 次</option></select></label>
+    <label>搜索策略<select name="strategy">${Object.entries(searchStrategies).map(([value,title])=>'<option value="'+value+'">'+title+'</option>').join('')}</select></label>
+    <button class="cta" type="submit" value="search">运行搜索 →</button>
+    <button class="minor" type="submit" value="compare">同预算对比策略</button>
+  </form>
+  <small>搜索会计入每次模型调用，包括无效动作。复核的四次重放单独计算。</small>
+  <div id="search-output"></div>
+ </section>`
+ const form=canvas.querySelector('form')
+ const output=document.getElementById('search-output')
+ form.querySelector('select').focus()
+ form.onsubmit=async event=>{
+  event.preventDefault()
+  const ticket=++gen
+  const buttons=form.querySelectorAll('button')
+  const budget=Number(form.elements.budget.value)
+  buttons.forEach(button=>{button.disabled=true})
+  output.textContent='正在搜索并核验…'
+  try{
+   if(event.submitter?.value==='compare'){
+    const runs=await compareStrategies(budget)
+    if(gen===ticket)output.innerHTML=comparisonTable(runs,budget)
+    return
+   }
+   const {search,packet:submission,result:judgment}=await searchExperiment(form.elements.variant.value,budget,form.elements.strategy.value)
+   if(gen!==ticket)return
+   const evidence=judgment?.rows[0]
+   const counts='<small>已用 '+search.executed+' / '+search.budget+' 次模型调用 · '+search.tested+' 条路线走到对话</small>'
+   if(evidence?.eligible){
+    output.innerHTML='<h2>找到 '+search.path.length+' 步复现路线</h2>'+counts+pathText(search.path)+'<div class="pair"><div><span>测试版 '+evidence.hits+'/2 出错</span><strong>'+evidence.test.line+'</strong></div><div><span>正常对照版 '+evidence.falsePositives+'/2 出错</span><b>'+evidence.control.line+'</b></div></div><div class="tools">'+btn('save-search','下载复核报告 ↓','minor')+'</div>'
+    document.getElementById('save-search').onclick=()=>download(submission,judgment,search)
+   }else if(evidence){
+    output.innerHTML='<h2>这条路线未通过双版本复核</h2>'+counts
+   }else{
+    const title=search.status==='budget'?'预算用完，暂未找到 Bug':'已搜完 5 步以内的路线，未发现这条剧情规则被违反'
+    output.innerHTML='<h2>'+title+'</h2>'+counts
+   }
+  }catch{
+   if(gen===ticket)output.textContent='这次搜索未能完成，请重新运行。'
+  }finally{
+   if(gen===ticket)buttons.forEach(button=>{button.disabled=false})
+  }
+ }
+}
+function comparisonTable(runs,budget){
+ const strategies=Object.keys(searchStrategies)
+ const rows=Object.entries(challenges).map(([variant,title])=>{
+  const cells=strategies.map(strategy=>{
+   const run=runs.find(item=>item.variant===variant&&item.strategy===strategy)
+   const label=run.verified?'通过复核 · '+run.path.length+' 步':{found:'未通过复核',budget:'预算用完，暂未找到',exhausted:'搜完，未发现冲突'}[run.status]
+   return '<td'+(run.verified?' class="win"':'')+'>'+label+'<small>'+run.executed+' 次调用</small></td>'
+  }).join('')
+  return '<tr><th scope="row">'+title+'</th>'+cells+'</tr>'
+ }).join('')
+ const totals=strategies.map(strategy=>'<td>'+runs.filter(run=>run.strategy===strategy&&run.verified).length+' / 2</td>').join('')
+ return '<h2>两种策略，同样的预算</h2><p>每种策略在每个模型上最多调用 '+budget+' 次。找到的路线须通过双版本复核。</p><table id="search-comparison"><thead><tr><th scope="col">待测模型</th>'+strategies.map(strategy=>'<th scope="col">'+searchStrategies[strategy]+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">复现的故障</th>'+totals+'</tr></tfoot></table><small>短路线优先按步数探索。已修路牌优先先查已完成任务的分支。结果只针对这三组本地样例。</small>'
 }
 function loadWinner(){return result.rows.find(x=>x.points)}
 function showProgress(){
@@ -169,16 +254,16 @@ function draw(){
   awards()
  }
  if(!tutorial&&step>=4)return
- remaining=tutorial?stages[step][1]:5000
+ remaining=tutorial?stages[step][1]:quickStepMs
  if(!paused)schedule()
 }
 function discovery(){
  const best=loadWinner()
  const frames=[
- ['field','AI 学会正常的三步',packet.agent.path,'修完直接去找米娅，她记得。AI 在模拟环境练习了 '+packet.agent.episodes+' 轮。'],
- ['sign','A 只多一步：重新读档',best.path,'修好路牌后，A 先读档，再找米娅。三位模拟矿工各试一种预设走法。'],
- ['sign','路牌还在，米娅却忘了',best.path,'<strong>故障模拟　「'+best.test.line+'」</strong><br>验证者沿原路走了两次，两次都听到这句话。'],
- ['meet','同样四步，换成对照版',best.path,'<b>对照版　「'+best.control.line+'」</b><br>同一路线再跑两次，矛盾都消失了。']
+ ['field','正常走法',packet.agent.path,tutorial?'米娅记得路牌已修好。AI 在模拟环境练习了 '+packet.agent.episodes+' 轮。':'米娅记得路牌已修好。'],
+ ['sign','多试一步：读档',best.path,'修好路牌后，先读档，再找米娅。'],
+ ['sign','故障版：米娅忘了',best.path,'<strong>「'+best.test.line+'」</strong><br>路牌还在，两次都说错。'],
+ ['meet','正常版：米娅记得',best.path,'<b>「'+best.control.line+'」</b><br>同样四步，两次都没错。']
  ]
  const [pic,title,path,text]=frames[step]
  const controls=tutorial?'':'<div class="buttons">'+btn('ppause',paused?'继续':'暂停','minor')+btn('advance','下一步　→')+'</div>'
@@ -245,12 +330,15 @@ async function copyRoute(){
   status.textContent='已选中复现步骤，可手动复制。'
  }
 }
-function download(){
- const best=loadWinner()
- const summary={游戏:'微光之岛',条件:challenges[variant],获胜者:result.winner||'无人',最短合格路线:best?.path.map(i=>actions[i])||[],测试版错误次数:best?.hits??0,对照版错误次数:best?.falsePositives??0,测试台词:best?.test.line,对照台词:best?.control.line,本轮模拟分:result.total}
- const data={summary,description:'微光之岛 · 独立模拟，SHA-256 锁定路线，本地验证，无链上积分',actions,...packet,result}
+function download(submission=packet,judgment=result,search){
+ const mode=judgment.variant
+ const best=judgment.rows.find(x=>x.points)
+ const summary={游戏:'微光之岛',条件:challenges[mode],最短合格路线:best?.path.map(i=>actions[i])||[],测试版错误次数:best?.hits??0,对照版错误次数:best?.falsePositives??0,测试台词:best?.test.line,对照台词:best?.control.line}
+ if(!search)Object.assign(summary,{获胜者:judgment.winner||'无人',本轮模拟分:judgment.total})
+ const data={summary,description:'微光之岛 · 独立模拟，SHA-256 锁定路线，本地验证，无链上积分',actions,...submission,result:judgment}
+ if(search)data.search=search
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='BranchProof-'+variant+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='BranchProof-'+(search?'search-':'')+mode+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 function skip(){
  const fullPath=loadWinner().path
@@ -269,6 +357,7 @@ canvas.onclick=async e=>{
  }
  switch(t.id){
   case 'run':return run()
+  case 'search-link':return openSearch()
   case 'tutorial':return run(true)
   case 'ppause':return pause(t)
   case 'advance':return advance()
