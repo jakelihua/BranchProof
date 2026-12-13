@@ -4,7 +4,7 @@
 
 深圳 Proof of Intelligence Ideathon，赛道一 Build a Subnet，个人参赛 [@jakelihua](https://github.com/jakelihua)。
 
-[设计提案](PROPOSAL.md)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[下载离线原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
+[设计提案](PROPOSAL.md)　[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[下载离线原型](https://github.com/jakelihua/BranchProof/raw/refs/heads/main/index.html)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
 
 ## 用 20 秒看懂
 
@@ -32,6 +32,19 @@ node verify-review.cjs docs/review.json
 ```
 
 构建把 src 下的 HTML、CSS、JavaScript 和三份回执合为 index.html。测试覆盖 19,683 条路线、两版剧情、精简条件、重复与误报、提交摘要不符、跨轮复用和等预算对照。src/night.js 定义剧情规则，src/round.js 实现本机计分。另有一组测试枚举三名模拟裁判对五道题的全部 32,768 种二元作答。可将最后一条命令中的路径换成界面导出的复核记录，核对本轮结果。复算只验证演示内部的一致性，不能认证来源。
+
+## 用 Ink 脚本复现阿遥失忆
+
+我把同一段原创故事的问候支线另写成 [Ink 脚本](ink/harbor.ink)。[复验程序](ink/replay.cjs)通过 [inkjs](https://github.com/y-lohse/inkjs) 编译两个版本，只输入玩家的选择，再检查实际输出的台词。首次安装 inkjs 2.4.0 需要联网。主原型无需安装。
+
+```sh
+cd ink
+npm install --ignore-scripts
+npm test
+cd ..
+```
+
+实测 6 条原始路线仅第 6 条触发失忆。固定 4 处选择时，243 条路线都能重现，修复后都通过。把缆车换成栈桥后，本例的原版也能认出玩家。这里只检验了同一条原创支线的移植，尚未测试第三方游戏。
 
 ## 可选的 Bittensor 本机通信
 

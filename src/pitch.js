@@ -83,7 +83,7 @@ function showPitchStep(){
    note.getAnimations().forEach(a=>{a.cancel();a.play()})
   };
   if(section===0)scene('雾港末班船　·　旧码头','第一次见面','玩家认识了阿遥。','游戏团队想确认','下次见面，阿遥还认得玩家吗？','不管玩家中途去了哪里，阿遥都应该记得两人见过面。');
-  if(section===1)scene('第 6 条路线　·　途中','玩家的选择','乘缆车，再到驿站避雨。','重放 DeepSeek 的试玩记录','AI 试了 6 种走法','每走完一条路线，系统就检查阿遥的回答。','<div class="routeTiles">'+storedPaths.map((_,i)=>'<div>路线 '+(i+1)+'<b>待检查</b></div>').join('')+'</div>');
+  if(section===1)scene('第 6 条路线　·　途中','玩家的选择','乘缆车，再到驿站避雨。','重放 DeepSeek 的试玩记录','AI 提交了 6 条路线','每走完一条路线，系统就检查阿遥的回答。','<div class="routeTiles">'+storedPaths.map((_,i)=>'<div>路线 '+(i+1)+'<b>待检查</b></div>').join('')+'</div>');
   if(section===2){
    const issue=v.checks[testedIndex];scene('再次拜访　·　原版','阿遥',issue.original[qaIndex]+'。','第 '+(testedIndex+1)+' 条路线发现问题','阿遥把熟人当成了陌生人。','玩家明明在码头认识了她。乘缆车、留在驿站避雨后，再去拜访，她却忘了这次相遇。');
   }
@@ -120,9 +120,9 @@ function showPaper(){
  const c=certForPitch();
  $('#finalSheet').innerHTML='<article class="paper"><div class="sheethead"><div><div class="sheetTag">'+icon('file')+'开发团队测试报告　/　雾港末班船</div><h1>阿遥忘记了已经见过的玩家</h1></div><div class="portrait">'+face()+'</div></div>'+
  '<p class="sheetdesc">AI 试了 '+storedPaths.length+' 条路线，在第 '+(testedIndex+1)+' 条发现问题。重放同一条路线，确认修复版已恢复正常。</p>'+
- '<div id="paperCompare"></div><div class="stepsCaption"><h2>怎样重现这个问题？</h2><span>9 步里，只需固定这 '+c.keep.length+' 步。</span></div><ol class="keyPath" id="shortPath"></ol>'+
+ '<div id="paperCompare"></div><div class="stepsCaption"><h2>哪些选择会让阿遥失忆？</h2><span>9 步里，只需固定这 '+c.keep.length+' 步。</span></div><ol class="keyPath" id="shortPath"></ol>'+
  '<div class="sheetend"><p id="shortSummary" aria-live="polite"></p><button class="btn" data-pitch="swap" id="swapRide"></button></div></article>'+
- '<div class="reportlinks"><button data-pitch="start">'+icon('rotate')+'再看一遍</button><button data-reward>谁拿奖励？</button><button class="cta" data-pitch="save">'+icon('download')+'下载测试报告</button></div>';
+ '<div class="reportlinks"><button data-pitch="start">'+icon('rotate')+'再看一遍</button><button data-pitch="save">'+icon('download')+'下载测试报告</button><button class="cta" data-reward>谁拿奖励？'+icon('right')+'</button></div>';
  paintPaper()
 }
 function paintPaper(){
@@ -130,9 +130,9 @@ function paintPaper(){
  if(changed)p[c.flip]=c.to;
  const result=nightCheck(p);
  $('#paperCompare').innerHTML=dialoguePair(result,changed);
- $('.stepsCaption h2').textContent=changed?'只改了去程，结果怎样？':'怎样重现这个问题？';
+ $('.stepsCaption h2').textContent=changed?'只改了去程，结果怎样？':'哪些选择会让阿遥失忆？';
  $('.stepsCaption span').textContent=changed?'其他选择和原路线一样。':'9 步里，只需固定这 '+c.keep.length+' 步。';
- $('#shortPath').innerHTML=c.keep.map((j,k)=>'<li style="'+(changed&&j===c.flip?'background:#e7f5ed;color:#147351;border-color:#b2dcc8':'')+'">'+(k+1)+'. '+VOYAGE[j][p[j]+1]+'</li>').join(icon('right'));
+ $('#shortPath').innerHTML=c.keep.map((j,k)=>'<li style="'+(changed&&j===c.flip?'background:#e7f5ed;color:#147351;border-color:#b2dcc8':'')+'">'+('第 '+(j+1)+' 步　')+VOYAGE[j][p[j]+1]+'</li>').join(icon('right'));
  field('shortSummary',changed?'这次原版也认出了玩家。换成栈桥，记忆错误就消失了。':'其余 5 步各有 3 种选法。系统试完 '+c.ways+' 种组合，原版每次都出错。');
  field('swapRide',changed?'恢复乘缆车':'改走栈桥试试');
 }
@@ -160,7 +160,8 @@ document.addEventListener('keydown',e=>{
  if(v.screen==='story'&&['ArrowLeft','ArrowRight',' '].includes(e.key)){
   e.preventDefault();
   if(e.key===' ')pausePitch();else jumpPitch(e.key==='ArrowLeft'?-1:1);
- }else if(e.code==='Space'&&v.screen==='front'&&e.target.tagName!=='BUTTON'){e.preventDefault();startPitch()}
+ }else if(e.key==='ArrowRight'&&v.screen==='finalSheet'){e.preventDefault();$('[data-reward]').click()}
+ else if((e.code==='Space'||e.key==='ArrowRight')&&v.screen==='front'&&e.target.tagName!=='BUTTON'){e.preventDefault();startPitch()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&viewPitch.screen==='story'&&!viewPitch.paused)pausePitch()});
 if(['#agent','#lab','#bench'].includes(location.hash)){

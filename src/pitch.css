@@ -104,3 +104,14 @@ body.present>#bench,body.present>#live,body.present>#lab,body.present>header{dis
  .rv .rv-trail :is(th,td),.rv .rv-trail thead th{font-size:11px}
  .rv-modes button{font-size:13px}
 }
+#pitch .reportlinks [data-pitch=save]{gap:7px}
+#pitch .reportlinks [data-pitch=save] svg{width:17px;height:17px}
+.keyPath li{white-space:nowrap}
+@media(min-width:900px){
+dialog:has(.rv){width:min(760px,92vw);max-width:92vw}
+.rv-row{font-size:18px;grid-template-columns:36px 1fr 140px 94px;padding-block:13px}
+.rv-row span:nth-child(3),.rv-explain,.rv .rv-hero p,.rv-table thead th{font-size:16px}
+.rv .rv-hero strong{font-size:24px}
+.rv-action,.rv-table th,.rv-table td{font-size:17px}
+}
+@media(max-width:850px){.keyPath li{white-space:normal}}
