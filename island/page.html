@@ -29,6 +29,7 @@ button:hover{color:#994017}button:focus-visible{outline:3px solid #b54f13;outlin
 #front{animation:reveal .31s ease}
 @keyframes reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .route{font-size:clamp(16px,1.64vw,23px);font-weight:650;line-height:1.8;padding:15px 0;margin:12px 0 18px;border-block:1px solid var(--line);display:flex;gap:.55em;align-items:center;flex-wrap:wrap}
+.route mark{padding:0 .4em;border-radius:5px;background:#fce3cb;color:#8f3519;font-weight:760}
 .route i{font-style:normal;font-weight:400;color:#6f907e}
 .pair{display:grid;gap:10px;font-size:clamp(16px,1.48vw,22px);margin:15px 0}
 .pair div{display:flex;gap:14px;align-items:baseline}.pair span{font-size:.8em;min-width:4em}
@@ -47,11 +48,27 @@ th{font-weight:500;font-size:.86em;color:var(--muted)}td:last-child,th:last-chil
 #awards .above{flex-wrap:wrap;gap:8px}
 @media(max-height:710px) and (min-width:801px){.split{padding:12px 0}h1{font-size:37px;margin:9px 0 14px}.buttons{margin-top:16px}.route{margin:10px 0;padding:10px 0}#awards{padding:10px 0}footer{min-height:38px;padding:6px 0}header{height:52px}}
 @media(max-width:800px){.split{grid-template-columns:1fr;gap:22px;padding:28px 0 20px}#body{justify-content:flex-start}figure{width:min(100%,420px);justify-self:center}img{max-height:36vh;object-fit:cover}header{height:61px}header button{font-size:21px}header small{font-size:12px}footer{display:block}footer small{display:block}.buttons{margin-top:19px;gap:11px}figcaption{margin-top:9px}h1{margin:12px 0 15px}.pair div{gap:6px}.cta,.minor{padding:11px 15px}.route{gap:6px}th,td{padding:11px 4px}td:nth-child(2){width:29%}td:nth-child(3){width:41%}.controls button{font-size:14px;padding:8px}.tools{gap:10px;font-size:15px}#awards h1{font-size:27px}}
-@media(prefers-reduced-motion:reduce){#front{animation:none}}
+#tutorial-progress[hidden]{display:none}
+#tutorial-progress{padding-top:12px;display:grid;gap:6px}
+.tutorial-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;color:var(--ink);font-size:15px}
+.tutorial-toolbar button{padding:4px 8px}
+#tutorial-meter{width:100%;height:7px;accent-color:var(--green)}
+#body[data-tutorial] .route>*{animation:reveal .35s ease both;animation-delay:calc(var(--beat)*.19s)}
+#body[data-tutorial] figure img{animation:scene-in .54s ease both}
+#body[data-tutorial] tbody{animation:reveal .45s ease both}
+@keyframes scene-in{from{opacity:.55;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#front,#body[data-tutorial] .route>*,#body[data-tutorial] figure img,#body[data-tutorial] tbody{animation:none}}
 @media(max-width:480px){#report .buttons{gap:9px}#report .buttons button{font-size:15px;padding:11px 12px}#report .buttons #save{padding-inline:1px;color:var(--green)}#report h1{font-size:27px}.route{gap:5px;font-size:15px}.controls button{font-size:14px;padding:7px 8px}.controls{gap:5px}td{font-size:14px;line-height:1.35}}
 </style></head>
 <body><main>
 <header><button id="home" aria-label="BranchProof 首页">BranchProof</button><small>AI 游戏测试子网</small></header>
+<section id="tutorial-progress" hidden aria-label="教程进度">
+ <div class="tutorial-toolbar">
+  <strong id="tutorial-status" aria-live="polite"></strong>
+  <div><button id="tutorial-pause" type="button">暂停</button><button id="tutorial-next" type="button">下一步 →</button></div>
+ </div>
+ <progress id="tutorial-meter" aria-label="教程进度"></progress>
+</section>
 <div id="body" aria-live="polite"></div>
 <footer><span>游戏画面为实机截图。错误在独立模型中模拟，原游戏读档正常。</span><small>Bittensor 子网提案 · 本机运行</small></footer>
 </main>
@@ -59,58 +76,128 @@ th{font-weight:500;font-size:.86em;color:var(--muted)}td:last-child,th:last-chil
 /*MODEL*/
 const pics=/*PICS*/
 const canvas=document.getElementById('body')
-const label={field:'拾取漂流木',sign:'修好营地的归途路牌',meet:'读档后与米娅交谈'}
+const label={field:'拾取漂流木',sign:'修好营地的归途路牌',meet:'在营地找米娅'}
+const modeOrder=['load','bag','clean']
+const stages=[
+ ['学习正常路线',3500],['插入读档动作',4200],['重放故障版',3900],['重放正常对照版',3900],
+ ['查看复现报告',4300],['去掉读档试一次',3700],['读档故障打分',4700],['换成背包故障',3200],['关闭故障',3200]
+]
+const progress=document.getElementById('tutorial-progress')
+const meter=document.getElementById('tutorial-meter')
+const status=document.getElementById('tutorial-status')
+const tutorialPause=document.getElementById('tutorial-pause')
 let gen=0,timer,paused,step,packet,result,variant='load',remaining,due
+let tutorial=false,completed=false,tutorialResults
+meter.max=stages.length
 function btn(id,txt,style=''){return '<button id="'+id+'" class="'+style+'">'+txt+'</button>'}
 function split(pic,content,id='front'){
  canvas.innerHTML='<section class="split"><article id="'+id+'">'+content+'</article><figure><img alt="微光之岛实机截图" src="'+pics[pic]+'"><figcaption>《微光之岛》实机画面　·　'+label[pic]+'</figcaption></figure></section>'
 }
 function home(){
- ++gen;clearTimeout(timer);variant='load'
- split('sign','<div class="tag">《微光之岛》的测试任务</div><h1>路牌修好了，<br>米娅还记得吗？</h1><p><b>修好的路牌，米娅不该让你再修一次。</b><br>看 AI 怎么试玩，再看验证者如何找出能重现问题的最短路线。</p><div class="buttons">'+btn('run','开始自动测试　→','cta')+'<small>20 秒，自动播放</small></div>')
+ ++gen;clearTimeout(timer);variant='load';tutorial=false;completed=false;showProgress()
+ split('sign','<div class="tag">《微光之岛》的测试任务</div><h1>路牌修好了，<br>米娅还记得吗？</h1><p><b>修好的路牌，米娅不该让你再修一次。</b><br>看 AI 怎么试玩、验证者怎么重放，再看谁的路线拿分。</p><div class="buttons">'+btn('tutorial','开始全自动教程　→','cta')+btn('run','20 秒快速演示','minor')+'<small>教程约 35 秒</small></div>')
 }
-function pathText(path){return '<div class="route">'+path.map(i=>'<span>'+(i===2||i===3?'<strong>'+actions[i]+'</strong>':actions[i])+'</span>').join('<i>→</i>')+'</div>'}
+function pathText(path,addedStep){
+ return '<div class="route">'+path.map((action,index)=>{
+  const tag=index===addedStep?'mark':'span'
+  const arrow=index?'<i aria-hidden="true" style="--beat:'+index+'">→</i>':''
+  return arrow+'<'+tag+' style="--beat:'+index+'">'+actions[action]+'</'+tag+'>'
+ }).join('')+'</div>'
+}
 function loadWinner(){return result.rows.find(x=>x.points)}
-async function previewRound(){
-  clearTimeout(timer)
-  if(!packet)return run(true)
-  const ticket=++gen,r=await judge(packet,'load')
-  if(ticket===gen){result=r;step=4;variant='load';awards()}
+function showProgress(){
+ progress.hidden=!tutorial
+ canvas.toggleAttribute('data-tutorial',tutorial)
+ if(!tutorial)return
+ status.textContent=(step+1)+' / '+stages.length+'　'+stages[step][0]
+ meter.value=step+1
+ tutorialPause.textContent=paused?'继续':'暂停'
 }
-async function run(preview=false){
- const ticket=++gen; clearTimeout(timer)
+async function run(isTutorial=false){
+ const ticket=++gen
+ clearTimeout(timer)
  try{
-  const q=await prepare(),r=await judge(q,'load')
+  const prepared=await prepare()
+  const modes=isTutorial?modeOrder:['load']
+  const checks=await Promise.all(modes.map(mode=>judge(prepared,mode)))
   if(gen!==ticket)return
-  packet=q;result=r;variant='load';step=0;paused=false;if(preview){step=4;awards()}else draw()
- }catch(error){canvas.innerHTML='<p>此浏览器无法完成路线核验。请在 Chrome 打开离线版，或用 HTTPS 打开在线演示。</p>'}
+  packet=prepared
+  result=checks[0]
+  tutorialResults=checks
+  tutorial=isTutorial
+  completed=false
+  variant='load'
+  step=0
+  paused=false
+  draw()
+ }catch(error){
+  if(gen!==ticket)return
+  tutorial=false
+  showProgress()
+  canvas.innerHTML='<p>此浏览器无法完成路线核验。请在 Chrome 打开离线版，或用 HTTPS 打开在线演示。</p>'
+ }
 }
 function draw(){
  clearTimeout(timer)
- if(step>=4){report();return}
+ if(tutorial&&step===stages.length){
+  tutorial=false
+  completed=true
+  variant='load'
+  result=tutorialResults[0]
+  showProgress()
+  report()
+  return
+ }
+ showProgress()
+ if(step<4)discovery()
+ else if(step===4)report()
+ else if(step===5)skip()
+ else{
+  const round=step-6
+  variant=modeOrder[round]
+  result=tutorialResults[round]
+  awards()
+ }
+ if(!tutorial&&step>=4)return
+ remaining=tutorial?stages[step][1]:5000
+ if(!paused)schedule()
+}
+function discovery(){
  const best=loadWinner()
  const frames=[
- ['field','AI 先学会修路牌',packet.agent.path,'AI 在模拟环境练习了 '+packet.agent.episodes+' 轮。修完直接去找米娅，她记得。'],
- ['sign','矿工 A 多做了一步',best.path,'三位模拟矿工各试一种预设走法。A 修好路牌后，先读档再找米娅。'],
+ ['field','AI 学会正常的三步',packet.agent.path,'修完直接去找米娅，她记得。AI 在模拟环境练习了 '+packet.agent.episodes+' 轮。'],
+ ['sign','A 只多一步：重新读档',best.path,'修好路牌后，A 先读档，再找米娅。三位模拟矿工各试一种预设走法。'],
  ['sign','路牌还在，米娅却忘了',best.path,'<strong>故障模拟　「'+best.test.line+'」</strong><br>验证者沿原路走了两次，两次都听到这句话。'],
  ['meet','同样四步，换成对照版',best.path,'<b>对照版　「'+best.control.line+'」</b><br>同一路线再跑两次，矛盾都消失了。']
  ]
  const [pic,title,path,text]=frames[step]
- split(pic,'<div class="tag">0'+(step+1)+' / 04　'+['学习任务','探索分支','验证错误','检查对照'][step]+'</div><h1>'+title+'</h1>'+pathText(path)+'<p>'+text+'</p><div class="buttons">'+btn('ppause',paused?'继续':'暂停','minor')+btn('advance','下一步　→')+'</div>')
- remaining=5000
- if(!paused)schedule()
+ const controls=tutorial?'':'<div class="buttons">'+btn('ppause',paused?'继续':'暂停','minor')+btn('advance','下一步　→')+'</div>'
+ const chapter=tutorial?'独立模型模拟':'0'+(step+1)+' / 04　'+['学习任务','探索分支','验证错误','检查对照'][step]
+ split(pic,'<div class="tag">'+chapter+'</div><h1>'+title+'</h1>'+pathText(path,step===0?undefined:2)+'<p>'+text+'</p>'+controls)
 }
-function schedule(){due=performance.now()+remaining;timer=setTimeout(()=>{step++;draw()},remaining)}
-function pause(){if(paused)schedule();else{clearTimeout(timer);remaining=Math.max(due-performance.now(),10)}paused=!paused;document.getElementById('ppause').textContent=paused?'继续':'暂停'}
+function advance(){step++;draw()}
+function schedule(){due=performance.now()+remaining;timer=setTimeout(advance,remaining)}
+function pause(button){
+ if(paused)schedule()
+ else{clearTimeout(timer);remaining=Math.max(due-performance.now(),10)}
+ paused=!paused
+ button.textContent=paused?'继续':'暂停'
+}
+tutorialPause.onclick=()=>pause(tutorialPause)
+document.getElementById('tutorial-next').onclick=advance
 function report(){
  const win=loadWinner()
  if(!win){awards();return}
- const issue=variant==='load'?'重新读档':'看背包'
- split('meet','<div class="tag">开发者报告　/　路牌记忆</div><h1>「'+issue+'」让米娅忘了路牌</h1>'+pathText(win.path)+'<div class="pair"><div><span>测试版</span><strong>'+win.test.line+'</strong></div><div><span>对照版</span><b>'+win.control.line+'</b></div></div><small>测试版 2 次都出错，对照版 0 次出错。最短路线 4 步。</small><div class="buttons">'+btn('award','看谁得分　→','cta')+btn('skip','跳过'+(issue==='重新读档'?'读档':issue),'minor')+btn('save','下载报告')+'</div>','report')
+ const issue=actions[win.path[2]]
+ const controls=tutorial?'':'<div class="buttons">'+btn('award','看谁得分　→','cta')+btn('skip','跳过'+(issue==='重新读档'?'读档':issue),'minor')+btn('save','下载报告')+(completed?btn('tutorial','重播教程'):'')+'</div>'
+ split('meet','<div class="tag">'+(completed?'教程完成　/　':'')+'开发者报告</div><h1>只多一步：'+issue+'</h1>'+pathText(win.path,2)+'<div class="pair"><div><span>测试版</span><strong>'+win.test.line+'</strong></div><div><span>对照版</span><b>'+win.control.line+'</b></div></div><small>测试版 '+win.hits+'/2 出错，对照版 '+win.falsePositives+'/2 出错。最短合格路线 '+win.path.length+' 步。</small>'+controls,'report')
 }
 function awards(){
  const win=loadWinner()
- canvas.innerHTML='<section id="awards"><div class="above"><strong>验证者打分　/　模拟积分</strong>'+btn('reset','回到首页')+'</div><h1>'+(win?win.id+' 获得 100 分，同一问题只奖一次':'没人重现错误，本轮不发分')+'</h1><p>四份提交保持不变。换个条件，看看谁的路线最短。</p><div class="controls">'+Object.keys(challenges).map(v=>'<button aria-pressed="'+(variant===v)+'" data-test="'+v+'">'+challenges[v]+'</button>').join('')+'</div><table><thead><tr><th>矿工</th><th>尝试</th><th>核验结果</th><th>得分</th></tr></thead><tbody>'+result.rows.map((x,i)=>'<tr class="'+(x.points?'win':'')+'"><td>'+x.id+'</td><td>'+packet.entries[i].strategy+'</td><td>'+x.reason+'</td><td>'+x.points+'</td></tr>').join('')+'</tbody></table><small>先锁定路线，再公开核验。只有通过测试和对照版的最短路线得分，同长时先锁定者胜。</small><div class="tools">'+(win?btn('back','看复现步骤','minor'):btn('run','重新测试','minor'))+btn('save','下载本轮报告 ↓')+'</div></section>'
+ const caption=tutorial
+  ? {load:'A 用四步复现，比 B 少一步。D 复制凭证，核对不上，得 0 分。',bag:'同样四份提交。换成背包触发故障，C 的四步路线最短。',clean:'关掉故障后，同样四份提交都无法复现矛盾。'}[variant]
+  : '四份提交保持不变。换个条件，看看谁的路线最短。'
+ canvas.innerHTML='<section id="awards"><div class="above"><strong>验证者打分　/　模拟积分</strong>'+btn('reset','回到首页')+'</div><h1>'+(win?win.id+' 获得 100 分，同一问题只奖一次':'没人重现错误，本轮不发分')+'</h1><p>'+caption+'</p><div class="controls">'+Object.keys(challenges).map(v=>'<button aria-pressed="'+(variant===v)+'" data-test="'+v+'"'+(tutorial?' disabled':'')+'>'+challenges[v]+'</button>').join('')+'</div><table><thead><tr><th>矿工</th><th>尝试</th><th>核验结果</th><th>得分</th></tr></thead><tbody>'+result.rows.map((x,i)=>'<tr class="'+(x.points?'win':'')+'"><td>'+x.id+'</td><td>'+packet.entries[i].strategy+'</td><td>'+x.reason+'</td><td>'+x.points+'</td></tr>').join('')+'</tbody></table><small>先锁定路线，再公开核验。只有通过测试和对照版的最短路线得分，同长时先锁定者胜。</small><div class="tools">'+(tutorial?'':(win?btn('back','看复现步骤','minor'):btn('run','重新测试','minor'))+btn('save','下载本轮报告 ↓'))+'</div></section>'
 }
 function download(){
  const best=loadWinner()
@@ -118,6 +205,12 @@ function download(){
  const data={summary,description:'微光之岛 · 独立模拟，SHA-256 锁定路线，本地验证，无链上积分',actions,...packet,result}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='BranchProof-'+variant+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function skip(){
+ const fullPath=loadWinner().path
+ const withoutAddedStep=fullPath.filter((_,index)=>index!==2)
+ const controls=tutorial?'':'<div class="buttons">'+btn('back','返回报告','cta')+'</div>'
+ split('sign','<div class="tag">测试版保持不变</div><h1>跳过「'+actions[fullPath[2]]+'」，米娅记得</h1>'+pathText(withoutAddedStep)+'<p>米娅说「'+play(withoutAddedStep,variant).line+'」</p>'+controls)
 }
 document.querySelector('#home').onclick=home
 canvas.onclick=async e=>{
@@ -130,14 +223,14 @@ canvas.onclick=async e=>{
  }
  switch(t.id){
   case 'run':return run()
-  case 'ppause':return pause()
-  case 'advance':step++;return draw()
+  case 'tutorial':return run(true)
+  case 'ppause':return pause(t)
+  case 'advance':return advance()
   case 'back':return report()
   case 'award':return awards()
   case 'save':return download()
   case 'reset':return home()
-  case 'skip':
-   split('sign','<div class="tag">去掉第 3 步，重新验证</div><h1>跳过第 3 步，矛盾消失</h1>'+pathText(packet.agent.path)+'<p>米娅说「'+play(packet.agent.path,variant).line+'」</p><div class="buttons">'+btn('back','返回报告','cta')+'</div>');break
+  case 'skip':return skip()
  }
 }
 home()

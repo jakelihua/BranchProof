@@ -4,11 +4,11 @@ BranchProof 是一个 Bittensor 子网提案和可运行的本地原型。游戏
 
 [试玩 MVP](https://jakelihua.github.io/BranchProof/) · [现场动态路演](https://jakelihua.github.io/BranchProof/pitch.html) · [子网提案](PROPOSAL.md) · [路演 PDF](BranchProof.pdf) · [下载 PPTX](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx) · [讲稿](路演讲稿.md) · [离线包](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)
 
-## 20 秒看懂一次测试
+## 一键看懂一次测试
 
 我在独立开发《微光之岛》时写过 192 项自动化测试。如果玩家走了条我没想到的路，谁来试？
 
-1. 点「开始自动测试」。AI 学会拾木材、修路牌、找米娅。三位模拟矿工分别试一种预设走法。
+1. 点「开始全自动教程」。约 35 秒自动播放学习、探索、重放、报告、跳过读档和三种条件下的打分。也可点「20 秒快速演示」，直接看四步路线和报告。
 2. 看开发者报告。读档后，米娅又让你修路牌。点「跳过读档」，检查她的回答有什么变化。
 3. 回到报告，点「看谁得分」。换成看背包后忘记，赢家从 A 变成 C。关闭故障，所有人零分。可以下载每轮的 JSON 记录。
 
@@ -18,7 +18,7 @@ A 和 B 都能触发读档错误。A 只走四步，B 多走了一步。验证�
 
 ## 现场路演
 
-用 Chrome 打开「现场动态路演」或离线包中的「上台演示.html」。按 F 全屏、N 看讲稿、左右键翻页。第 4 页后按右箭头启动一次 20 秒试玩，报告出现后再按右箭头进入第 5 页。全程预计 3 分 32 秒。
+用 Chrome 打开「现场动态路演」或离线包中的「上台演示.html」。按 F 全屏、N 看讲稿、左右键翻页。第 4 页后按右箭头启动一次 20 秒试玩，报告出现后再按右箭头进入第 5 页。全程约 4 分钟。
 
 ## 本地运行和复核
 
