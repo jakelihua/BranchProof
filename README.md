@@ -6,9 +6,9 @@
 
 [设计提案](PROPOSAL.md)　[路演 PDF 预览](BranchProof.pdf)　[路演 PPT 下载](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[在线试玩 MVP](https://jakelihua.github.io/BranchProof/)　[离线包 ZIP](https://jakelihua.github.io/BranchProof/BranchProof-offline.zip)　[测试报告](docs/report.txt)　[搜索实验](docs/experiment.md)
 
-## 从真实游戏到现场演示
+## 从《微光之岛》到 BranchProof
 
-《博德之门 3》的[官方更新说明](https://baldursgate3.game/news/patch-2-now-live_89)记录过一个剧情错误。玩家还没和拉斐尔达成交易，队友盖尔就已经开始评论这笔交易。角色说的话和玩家做过的事对不上。
+我独立开发《地球 Online：微光之岛》时，写了 192 项自动化逻辑校验。写规则能检查我想到的情况，可玩家要是走了另一条路呢？我想让 AI 主动去试，再把能重现剧情矛盾的路线交给开发者。
 
 为了现场演示，我写了一个更小的游戏《雾港末班船》，让角色忘记已经发生的事。下面的测试数据都来自这个自制样本。
 
