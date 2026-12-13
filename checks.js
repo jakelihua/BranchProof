@@ -70,6 +70,50 @@ out.push('','追加 30 条时，均分协作平均新增 0.58 个根因，同样
  assert.equal((await submit('two',route))[0].points,0);
  assert.equal((await submit('one','AAAAAAAAA'))[0].points,0);
  assert.equal((await proofRound('one',[{id:'A',hash}],new Map()))[0].points,0);
+ // Evaluate all possible 3 × 5 binary ballots in one fixed R1 batch.
+ const batch=await prepareR1(route);
+ batch.seed=427;
+ const admitted=await admitRoutes(batch.task,batch.commits,new Map(batch.reveals));
+ const counts={settled:0,insufficient:0,frozen:0},points=items=>items.map(x=>x.points);
+ for(const [idx,pool] of judgeControls.entries())for(const code of pool)assert.equal(r1Replay(code).hit,idx===0);
+ for(const scenario of ['clean','lazy','pair']){
+  const run=await runPanel(batch,scenario);
+  assert.deepEqual(run,await runPanel(batch,scenario));
+  assert.equal(run.result.state,scenario==='pair'?'frozen':'settled');
+  assert.deepEqual(points(run.result.judges),{clean:[10,10,10],lazy:[0,10,10],pair:[0,0,0]}[scenario]);
+  assert.deepEqual(points(run.result.miners),[scenario==='pair'?0:100,0,0,0]);
+  assert.equal(run.deck.length,5);
+  assert(!run.deck.some(d=>d.id==='D'));
+  if(scenario==='pair'){
+   assert.deepEqual(run.result.split,['A']);
+   const review=await runPanel(batch,scenario,true);
+   assert.deepEqual(run.votes,review.votes);
+   assert.equal(review.result.state,'reviewed');
+   assert.deepEqual(points(review.result.miners),[100,0,0,0]);
+   assert.deepEqual(points(review.result.judges),[0,0,10]);
+  }
+ }
+ const deck=dealR1(admitted,427),right=deck.map(d=>r1Replay(d.route).hit);
+ assert.equal(scoreJudges(admitted,deck,[right,,right]).state,'settled');
+ assert.equal(scoreJudges(admitted,deck,[right,[],right.slice(1)],true).state,'insufficient');
+ const wrongKey=structuredClone(deck);wrongKey.find(x=>!x.id).answer=false;
+ wrongKey.filter(x=>!x.id).forEach(d=>d.answer=!r1Replay(d.route).hit);
+ assert.throws(()=>scoreJudges(admitted,wrongKey,[right,right,right]),/对照题/);
+ for(let bits=0;bits<32768;bits++){
+  const votes=[0,1,2].map(i=>right.map((_,k)=>!!(bits&(1<<(5*i+k)))));
+  const first=scoreJudges(admitted,deck,votes);
+  const qualified=votes.filter(v=>deck.every((d,k)=>d.id||v[k]===right[k]));
+  const perfect=v=>v.every((x,k)=>x===right[k]);
+  const expectedState=qualified.length<2?'insufficient':qualified.every(perfect)?'settled':'frozen';
+  assert.equal(first.state,expectedState);
+  counts[first.state]++;
+  assert.deepEqual(points(first.miners),[first.state==='settled'?100:0,0,0,0]);
+  if(first.state!=='settled')assert.deepEqual(points(first.judges),[0,0,0]);
+  const after=scoreJudges(admitted,deck,votes,true);
+  assert.deepEqual(points(after.miners),[qualified.length>=2?100:0,0,0,0]);
+  assert.deepEqual(points(after.judges),votes.map(v=>qualified.length>=2&&perfect(v)?10:0));
+ }
+ console.log('R1 exhaustively tested 32768 binary vote patterns',counts);
  console.table(rows);
  console.log('PASS: 19683 routes, 243 R1 witnesses, 100-seed experiments and reward rules');
 })().catch(e=>{console.error(e);process.exitCode=1});

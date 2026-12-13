@@ -1,0 +1,180 @@
+{
+  "version": "night-r1-review-1",
+  "batch": {
+    "task": "night-v1/R1/268415933-2903867794-1560933521-266652684",
+    "commits": [
+      {
+        "id": "A",
+        "hash": "a59c685b3b4cddb5f416c45647cec228814139cf6c76eab3a84bf16a4be29815"
+      },
+      {
+        "id": "B",
+        "hash": "6580d6be97182d5e52941e7e220978849f450aca35c1fc7e7ce884cf29d7f0ec"
+      },
+      {
+        "id": "C",
+        "hash": "3e52ec4cafb4e55e7a1fa0bbc1113618159bede635c9797f0369c77118a66b6e"
+      },
+      {
+        "id": "D",
+        "hash": "a59c685b3b4cddb5f416c45647cec228814139cf6c76eab3a84bf16a4be29815"
+      }
+    ],
+    "reveals": [
+      [
+        "A",
+        {
+          "route": "CABACABCA",
+          "salt": "1812811645-3076786479-1162473165-708520779"
+        }
+      ],
+      [
+        "B",
+        {
+          "route": "CABACABCB",
+          "salt": "2816432615-3639280742-3190002162-1063201151"
+        }
+      ],
+      [
+        "C",
+        {
+          "route": "CAAACABCA",
+          "salt": "3202514447-964992342-3893727940-201609680"
+        }
+      ],
+      [
+        "D",
+        {
+          "route": "CABACABCA",
+          "salt": "2971248466-3037432897-3492341523-3723446355"
+        }
+      ]
+    ],
+    "seed": 347879954
+  },
+  "scenario": "pair",
+  "appeal": true,
+  "deck": [
+    {
+      "id": "A",
+      "route": "CABACABCA"
+    },
+    {
+      "route": "CBBBCABCA",
+      "answer": true
+    },
+    {
+      "route": "CBAAABACB",
+      "answer": false
+    },
+    {
+      "id": "C",
+      "route": "CAAACABCA"
+    },
+    {
+      "id": "B",
+      "route": "CABACABCB"
+    }
+  ],
+  "votes": [
+    [
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    [
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  ],
+  "result": {
+    "state": "reviewed",
+    "judges": [
+      {
+        "id": 1,
+        "complete": true,
+        "correct": 2,
+        "eligible": true,
+        "points": 0,
+        "errors": [
+          "A"
+        ]
+      },
+      {
+        "id": 2,
+        "complete": true,
+        "correct": 2,
+        "eligible": true,
+        "points": 0,
+        "errors": [
+          "A"
+        ]
+      },
+      {
+        "id": 3,
+        "complete": true,
+        "correct": 2,
+        "eligible": true,
+        "points": 10,
+        "errors": []
+      }
+    ],
+    "miners": [
+      {
+        "id": "A",
+        "reason": "首次复现",
+        "points": 100
+      },
+      {
+        "id": "B",
+        "reason": "同一问题",
+        "points": 0
+      },
+      {
+        "id": "C",
+        "reason": "未复现",
+        "points": 0
+      },
+      {
+        "id": "D",
+        "reason": "摘要不符",
+        "points": 0
+      }
+    ],
+    "split": [
+      "A"
+    ],
+    "replay": {
+      "A": {
+        "original": "初次见面",
+        "control": "好久不见",
+        "expected": "好久不见",
+        "hit": true
+      },
+      "C": {
+        "original": "好久不见",
+        "control": "好久不见",
+        "expected": "好久不见",
+        "hit": false
+      },
+      "B": {
+        "original": "初次见面",
+        "control": "好久不见",
+        "expected": "好久不见",
+        "hit": true
+      }
+    }
+  }
+}

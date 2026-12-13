@@ -140,6 +140,48 @@ body.present>#bench,body.present>#live,body.present>#lab,body.present>header{dis
 }
 
 @media(max-width:440px){#pitch .reportlinks button{font-size:13px;padding-inline:6px}#pitch .reportlinks button svg{display:none}}
+
+/* Review panel inside the existing report dialog. */
+.rv{font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
+.rv .rv-hero{background:#eaf7ef;border-radius:13px;padding:16px 18px;color:#12674d}
+.rv .rv-hero strong{font-size:21px;line-height:1.35;display:block;font-weight:730}
+.rv .rv-hero p{color:inherit;margin:5px 0 0;font-size:14px}
+.rv .rv-hold{background:#fff1e5;color:#a63c12}
+.rv-row{display:grid;grid-template-columns:26px 1fr 95px 74px;align-items:center;padding:14px 3px;gap:7px;border-bottom:1px solid #ececf0}
+.rv-row span:nth-child(3){color:#606577;font-size:14px}
+.rv-row b:last-child{text-align:right}
+.rv-green{color:#147154}
+.rv-explain,.rv-intro{margin:15px 0;color:#454959}
+.rv-action{width:100%;min-height:46px;border-radius:11px;font-size:16px;gap:9px;font-weight:650;background:#e94e19;color:#fff}
+.rv-action:hover{background:#c03b0d;color:white}
+.rv-hero+.rv-action{margin-top:14px}
+.rv small{display:block;color:#707482;font-size:12px;margin-top:13px;text-align:center}
+.rv-modes{display:flex;padding:4px;background:#f1f2f6;border-radius:11px}
+.rv-modes button{flex:1;height:36px;border-radius:8px;color:#575e72}
+.rv-modes [aria-pressed=true]{color:white;background:#26263d;font-weight:650}
+.rv-table{width:100%;border-spacing:0;border-collapse:collapse;text-align:center;margin:0 0 16px}
+.rv-table th,.rv-table td{font-size:15px;padding:9px 2px;border-bottom:1px solid #ececf1}
+.rv-table thead th{font-size:13px;color:#656979;font-weight:500;background:#f8f8fa}
+.rv-table tbody td:last-child{font-weight:650}
+.rv .rv-off{color:#b73814}
+.rv-foot{display:flex;align-items:center;justify-content:space-between;margin:12px 0 5px}
+.rv-link{font-size:14px;color:#51586a;height:34px}
+.rv-link svg{width:15px}
+.rv details{border-top:1px solid #eee;padding-top:9px;font-size:13px;color:#606476}
+.rv details p{margin:10px 0}
+.rv summary{cursor:pointer;font-weight:560;line-height:1.8}
+.rv .rv-trail :is(th,td){font-size:13px}
+@media(max-width:540px){
+ #content:has(.rv){padding:14px}
+ .rv,.rv .rv-table td,.rv .rv-table th{font-size:14px}
+ .rv .rv-hero{padding:13px}
+ .rv .rv-hero strong{font-size:18px}
+ .rv-row{grid-template-columns:15px 1fr 64px 50px;gap:4px;font-size:13px;padding:13px 0}
+ .rv-row span:nth-child(3),.rv small,.rv .rv-table thead th{font-size:12px}
+ .rv-action{font-size:14px;white-space:normal}
+ .rv .rv-trail :is(th,td),.rv .rv-trail thead th{font-size:11px}
+ .rv-modes button{font-size:13px}
+}
 </style></head>
 <body class="present">
 <header id="techHead"><div class="wrap">
@@ -1346,54 +1388,197 @@ function cableRide(t){
  }
 }
 
-// Local commit/reveal simulation. Identity here is assigned by the harness.
-// An actual network must authenticate identities and agree on commit order.
+// Offline experiment for the R1 task. Identities, order and deadlines are simulated.
+// The same commit and reveal records feed every scenario. No network or wallet.
 async function proofCommit(task,id,route,salt){
  const bytes=new TextEncoder().encode(JSON.stringify([task,id,route,salt]));
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
-async function proofRound(task,commits,reveals){
- const rows=[],seen=new Set();
- let awarded=false;
+async function admitRoutes(task,commits,reveals){
+ const seen=new Set(),entries=[];
  for(const {id,hash} of commits){
-   if(seen.has(id))continue;
-   seen.add(id);
-   const entry=reveals.get(id);
-   let reason='未公开路线',points=0;
-   if(entry){
-     const {route,salt}=entry;
-     if(await proofCommit(task,id,route,salt)!==hash)reason='摘要不符';
-     else if(typeof route!=='string'||!/^[ABC]{9}$/.test(route))reason='路线无效';
-     else{
-       const result=nightCheck([...route].map(c=>'ABC'.indexOf(c)));
-       if(!result.roots.includes(6))reason='未复现';
-       else if(awarded)reason='同一问题';
-       else{awarded=true;reason='首次复现';points=100}
-     }
-   }
-   rows.push({id,reason,points});
+  if(seen.has(id))continue;
+  seen.add(id);
+  const r=reveals.get(id);
+  let reason='';
+  if(!r)reason='未公开路线';
+  else if(typeof r.route!=='string'||!/^[ABC]{9}$/.test(r.route))reason='路线无效';
+  else if(typeof r.salt!=='string'||!r.salt||await proofCommit(task,id,r.route,r.salt)!==hash)reason='摘要不符';
+  entries.push({id,route:reason?null:r.route,reason});
  }
- return rows;
+ return entries;
 }
-async function rewardDemo(route){
- const task='night-v1/R1/round-1',commits=[],reveals=new Map();
+function r1Replay(route){
+ const result=nightCheck([...route].map(c=>'ABC'.indexOf(c)));
+ return {original:result.original[6],control:result.control[6],expected:result.want[6],hit:result.roots.includes(6)};
+}
+function awardRoutes(entries,hits){
+ let paid=false;
+ return entries.map(({id,reason})=>{
+  let points=0;
+  if(!reason){
+   if(!hits[id])reason='未复现';
+   else if(paid)reason='同一问题';
+   else{paid=true;points=100;reason='首次复现'}
+  }
+  return {id,reason,points};
+ });
+}
+async function proofRound(task,commits,reveals){
+ const entries=await admitRoutes(task,commits,reveals);
+ const hits=Object.fromEntries(entries.filter(e=>e.route).map(e=>[e.id,r1Replay(e.route).hit]));
+ return awardRoutes(entries,hits);
+}
+async function prepareR1(route){
+ const nonce=()=>Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+ const task='night-v1/R1/'+nonce(),commits=[],reveals=[];
  const candidates=[route,route.slice(0,8)+(route[8]==='A'?'B':'A'),route.slice(0,2)+'A'+route.slice(3),route];
  for(const [i,r] of candidates.entries()){
-   const id='ABCD'[i],salt=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-   commits.push({id,hash:i===3?commits[0].hash:await proofCommit(task,id,r,salt)});
-   reveals.set(id,{route:r,salt});
+  const id='ABCD'[i],salt=nonce();
+  commits.push({id,hash:i===3?commits[0].hash:await proofCommit(task,id,r,salt)});
+  reveals.push([id,{route:r,salt}]);
  }
- return proofRound(task,commits,reveals);
+ return {task,commits,reveals,seed:crypto.getRandomValues(new Uint32Array(1))[0]};
 }
-async function showRewards(){
- const route=captured.receipt.result.routes[testedIndex];
- if(!globalThis.crypto?.subtle)return show('需要本机浏览器','请下载网页文件后用新版 Chrome 打开。');
- const rows=await rewardDemo(route);
- const labels=['提交原来的第 6 条路线','换一艘船，阿遥仍然失忆','改走栈桥，阿遥认出了玩家','照抄 A 的提交摘要'];
- show('谁能拿到奖励？','<p>4 位模拟矿工找同一个问题，只有最早提交有效证据的人拿到 100 分。</p>'+
- rows.map((r,i)=>'<div style="display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #eee"><b>'+r.id+'</b><div style="flex:1">'+labels[i]+'<br><small>'+r.reason+'</small></div><strong style="color:'+(r.points?'#137559':'#676978')+'">'+r.points+' 分</strong></div>').join('')+
- '<p>先交绑定身份的摘要，截止后再公开路线。验证器按提交顺序核对摘要，再重玩两版游戏。</p><div class="note">本机模拟，未上链。A 使用实测路线，B、C、D 是对照样例。这里始终按原始路线结算。</div>');
+// A withheld key for this demonstration only. These labels are written separately
+// from the game implementation. The public bundle cannot keep them truly secret.
+const judgeControls=[
+ ['CBBBCABCA','CCBCAACCB','CABBBABCC','CBBACACCC'],
+ ['CBAAABACB','CAACCAACA','BCBBAACCC','CCBCBBBCA']
+];
+function dealR1(entries,seed){
+ const random=rng(seed);
+ const deck=entries.filter(e=>e.route).map(e=>({id:e.id,route:e.route}));
+ for(const [i,pool] of judgeControls.entries()){
+  const choices=pool.filter(route=>!deck.some(t=>t.route===route));
+  if(!choices.length)throw Error('缺少对照题');
+  deck.push({route:choices[Math.floor(random()*choices.length)],answer:i===0});
+ }
+ for(let i=deck.length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+ return deck;
 }
-if(typeof document!=='undefined')document.addEventListener('click',e=>{if(e.target.closest('[data-reward]'))showRewards()});
+// Simulated respondents only see the ordered route strings. The two biased
+// judges know the targeted route in advance. Neither receives control labels.
+function judgeAnswers(routes,scenario,target){
+ if(!['clean','lazy','pair'].includes(scenario))throw Error('未知场景');
+ return [0,1,2].map(j=>routes.map(route=>{
+  if(scenario==='lazy'&&j===0)return true;
+  if(scenario==='pair'&&j<2&&route===target)return false;
+  return r1Replay(route).hit;
+ }));
+}
+// No scenario flags in the scorer. A split never becomes a majority payment.
+// The local reference build is trusted and cheap enough to check every verdict.
+function scoreJudges(entries,deck,answers,appeal=false){
+ const controls=deck.map((v,i)=>v.id?null:i).filter(i=>i!==null);
+ if(controls.length!==2||!controls.every(i=>r1Replay(deck[i].route).hit===deck[i].answer))
+  throw Error('对照题与版本不符，停止结算');
+ const claims=deck.map((v,i)=>v.id?i:null).filter(i=>i!==null);
+ const judges=[0,1,2].map(i=>{
+  const votes=answers[i];
+  const complete=Array.isArray(votes)&&votes.length===deck.length&&deck.every((_,k)=>typeof votes[k]==='boolean');
+  const correct=complete?controls.filter(k=>votes[k]===deck[k].answer).length:0;
+  return {id:i+1,complete,correct,eligible:complete&&correct===2,points:0};
+ });
+ const eligible=judges.filter(v=>v.eligible);
+ const split=claims.filter(k=>new Set(eligible.map(j=>answers[j.id-1][k])).size>1);
+ const enough=eligible.length>=2;
+ const replay={},hits={};
+ let state='settled';
+ if(!enough)state='insufficient';
+ else if(split.length&&!appeal)state='frozen';
+ else{
+  for(const k of claims){
+   const {id,route}=deck[k];
+   replay[id]=r1Replay(route);
+   hits[id]=replay[id].hit;
+  }
+  for(const j of eligible){
+   j.errors=claims.filter(k=>answers[j.id-1][k]!==hits[deck[k].id]).map(k=>deck[k].id);
+  }
+  const mismatch=eligible.some(j=>j.errors.length);
+  if(mismatch)state=appeal?'reviewed':'frozen';
+ }
+ const held=state==='frozen'||state==='insufficient';
+ if(!held)for(const j of eligible)if(!j.errors.length)j.points=10;
+ const miners=held?entries.map(e=>({id:e.id,points:0,reason:e.reason||'暂缓发放'})):awardRoutes(entries,hits);
+ return {state,judges,miners,split:split.map(i=>deck[i].id),replay};
+}
+async function runPanel(batch,scenario,appeal=false){
+ const entries=await admitRoutes(batch.task,batch.commits,new Map(batch.reveals));
+ const deck=dealR1(entries,batch.seed);
+ const votes=judgeAnswers(deck.map(d=>d.route),scenario,entries.find(e=>e.id==='A')?.route);
+ const result=scoreJudges(entries,deck,votes,appeal);
+ return {version:'night-r1-review-1',batch,scenario,appeal,deck,votes,result};
+}
+async function rewardDemo(route){
+ return (await runPanel(await prepareR1(route),'clean')).result.miners;
+}
+
+if(typeof document!=='undefined'){
+ let activeReview=null,requestNo=0;
+ const labels=['原始第 6 条路线','换一艘船离港','改走栈桥','复制 A 的提交摘要'];
+ const label=['甲','乙','丙'];
+ const modes={clean:'正常评审',lazy:'一人偷懒',pair:'两人串通'};
+ const btn=(name,title,primary=false)=>'<button data-panel="'+name+'" class="'+(primary?'rv-action':'rv-link')+'">'+title+'</button>';
+ function minerView(rows){
+  show('谁能拿到奖励？','<section class="rv"><div class="rv-hero"><strong>矿工 '+rows.find(x=>x.points).id+' 获得 '+rows.find(x=>x.points).points+' 分</strong><p>同一个剧情错误，只奖励第一个交出有效路线的人。</p></div>'+
+  rows.map((r,i)=>'<div class="rv-row"><b>'+r.id+'</b><span>'+labels[i]+'</span><span>'+r.reason+'</span><b class="'+(r.points?'rv-green':'')+'">'+r.points+' 分</b></div>').join('')+
+  '<div class="rv-explain">先交绑定身份的摘要，再公开路线。验证器按提交顺序核对摘要，重玩两版游戏。</div>'+
+  btn('pair',icon('shield')+'如果裁判作弊呢？'+icon('right'),true)+
+  '<small>本机模拟积分，未上链。A 用实测路线，其他三人为对照样例。</small></section>');
+ }
+ function judgeView(record){
+  const {scenario,deck,votes,result:r}=record;
+  const ix=deck.findIndex(e=>e.id==='A');
+  const frozen=r.state==='frozen',held=frozen||r.state==='insufficient',done=r.state==='reviewed';
+  const winner=r.miners.find(m=>m.points);
+  const intro={
+   clean:'三名裁判都重玩了路线。两道对照题，一道会出错，一道正常。',
+   lazy:'裁判甲把所有路线都判成有问题，连正常的对照题也没放过。',
+   pair:'甲和乙想让 B 抢走奖励。他们通过了对照题，却一起否认 A 发现的问题。'
+  };
+  const headline=frozen?'判定有分歧，暂缓发放 100 分':r.state==='insufficient'?'合格裁判不足，暂不发分':done?'复核确认，'+winner.id+' 拿到 '+winner.points+' 分':scenario==='lazy'?'裁判甲出局，'+winner.id+' 仍得 '+winner.points+' 分':'矿工 '+winner.id+' 获得 '+winner.points+' 分';
+  const explain=frozen?'如果只看票数，B 就会拿走 A 的奖励。':done?'原版说「'+r.replay.A.original+'」，修复版说「'+r.replay.A.control+'」。甲、乙误判，本轮裁判分归零。':scenario==='lazy'?'甲的判断作废。乙和丙都确认了 A 的发现，系统重放一致。':'两道对照题必须全对，三条有效路线也都要判对，裁判才能拿到 10 分。';
+  const table=r.judges.map((j,i)=>{
+   const flag=!j.eligible||!!j.errors?.length;
+   return '<tr class="'+(flag?'rv-off':'')+'"><th scope="row">'+label[i]+'</th><td>'+j.correct+' / 2</td><td>'+(votes[i][ix]?'已复现':'没复现')+'</td><td>'+(held?'暂缓':j.points+' 分')+'</td></tr>'
+  }).join('');
+  const trail=deck.map((d,i)=>'<tr><th scope="row">'+(d.id||'对照')+'</th><td><code>'+d.route+'</code></td><td>'+votes.map(v=>v[i]?'是':'否').join(' / ')+'</td><td>'+(d.id?(r.replay[d.id]?r.replay[d.id].hit?'是':'否':'待查'):d.answer?'是':'否')+'</td></tr>').join('');
+  show('谁来检查裁判？','<section class="rv"><div class="rv-modes" role="group" aria-label="评审场景">'+Object.entries(modes).map(([key,val])=>'<button data-panel="'+key+'" aria-pressed="'+(key===scenario)+'">'+val+'</button>').join('')+'</div>'+
+   '<div class="rv-intro">'+intro[scenario]+'</div>'+
+   '<table class="rv-table"><thead><tr><th>裁判</th><th>对照题</th><th>A 的路线</th><th>裁判分</th></tr></thead><tbody>'+table+'</tbody></table>'+
+   '<div class="rv-hero '+(held?'rv-hold':'')+'" role="status"><strong>'+headline+'</strong><p>'+explain+'</p></div>'+
+   (frozen?btn('review',icon('play')+'重玩 A 的路线，查清谁判错了',true):'')+
+   '<div class="rv-foot">'+btn('back','重置并返回积分')+btn('download',icon('download')+'导出复核记录')+'</div>'+
+   '<details><summary>查看逐条判定与计分规则</summary><p>每名裁判收到打乱的路线，看不到题目标记。表内的“是”表示成功复现阿遥失忆。D 的摘要不符，未送审。</p>'+
+   '<table class="rv-table rv-trail"><thead><tr><th>来源</th><th>路线</th><th>甲 / 乙 / 丙</th><th>答案</th></tr></thead><tbody>'+trail+'</tbody></table>'+
+   '<p>两道对照题都答对才有资格。至少两名合格裁判意见一致，且本机重放吻合，才能直接结算。有分歧先暂停，复核按实际重放定案。合格裁判全部判对得 10 分，误判得 0 分。裁判分与矿工分分开计。</p></details>'+
+   '<small>本机模拟，未上链。三个裁判共用游戏代码，对照题并非真正保密。</small></section>');
+ }
+ async function panelAction(action){
+  const request=++requestNo;
+  if(!globalThis.crypto?.subtle)return show('需要本机浏览器','请下载网页文件后用新版 Chrome 打开。');
+  if(action==='download'&&activeReview){
+   saveLab('BranchProof-'+activeReview.scenario+'-'+activeReview.result.state+'.json',JSON.stringify(activeReview,null,2),'application/json');return;
+  }
+  const batch=action==='open'?await prepareR1(captured.receipt.result.routes[testedIndex]):activeReview?.batch;
+  if(!batch||request!==requestNo)return;
+  const scenario=Object.hasOwn(modes,action)?action:action==='review'?activeReview.scenario:'clean';
+  const record=await runPanel(batch,scenario,action==='review');
+  if(request!==requestNo)return;
+  activeReview=record;
+  if(action==='open'||action==='back')minerView(record.result.miners);
+  else judgeView(record);
+  if(Object.hasOwn(modes,action))$('#content [aria-pressed=true]')?.focus({preventScroll:true});
+ }
+ dialog.addEventListener('close',()=>{requestNo++;activeReview=null});
+ document.addEventListener('click',e=>{
+  const action=e.target.closest('[data-reward]')?'open':e.target.closest('[data-panel]')?.dataset.panel;
+  if(action)panelAction(action).catch(()=>show('复核中止','路线或对照题异常，未发放任何积分。请重新打开本地演示。'));
+ });
+}
 
 </script></body></html>

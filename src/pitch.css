@@ -62,3 +62,45 @@ body.present>#bench,body.present>#live,body.present>#lab,body.present>header{dis
 }
 
 @media(max-width:440px){#pitch .reportlinks button{font-size:13px;padding-inline:6px}#pitch .reportlinks button svg{display:none}}
+
+/* Review panel inside the existing report dialog. */
+.rv{font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
+.rv .rv-hero{background:#eaf7ef;border-radius:13px;padding:16px 18px;color:#12674d}
+.rv .rv-hero strong{font-size:21px;line-height:1.35;display:block;font-weight:730}
+.rv .rv-hero p{color:inherit;margin:5px 0 0;font-size:14px}
+.rv .rv-hold{background:#fff1e5;color:#a63c12}
+.rv-row{display:grid;grid-template-columns:26px 1fr 95px 74px;align-items:center;padding:14px 3px;gap:7px;border-bottom:1px solid #ececf0}
+.rv-row span:nth-child(3){color:#606577;font-size:14px}
+.rv-row b:last-child{text-align:right}
+.rv-green{color:#147154}
+.rv-explain,.rv-intro{margin:15px 0;color:#454959}
+.rv-action{width:100%;min-height:46px;border-radius:11px;font-size:16px;gap:9px;font-weight:650;background:#e94e19;color:#fff}
+.rv-action:hover{background:#c03b0d;color:white}
+.rv-hero+.rv-action{margin-top:14px}
+.rv small{display:block;color:#707482;font-size:12px;margin-top:13px;text-align:center}
+.rv-modes{display:flex;padding:4px;background:#f1f2f6;border-radius:11px}
+.rv-modes button{flex:1;height:36px;border-radius:8px;color:#575e72}
+.rv-modes [aria-pressed=true]{color:white;background:#26263d;font-weight:650}
+.rv-table{width:100%;border-spacing:0;border-collapse:collapse;text-align:center;margin:0 0 16px}
+.rv-table th,.rv-table td{font-size:15px;padding:9px 2px;border-bottom:1px solid #ececf1}
+.rv-table thead th{font-size:13px;color:#656979;font-weight:500;background:#f8f8fa}
+.rv-table tbody td:last-child{font-weight:650}
+.rv .rv-off{color:#b73814}
+.rv-foot{display:flex;align-items:center;justify-content:space-between;margin:12px 0 5px}
+.rv-link{font-size:14px;color:#51586a;height:34px}
+.rv-link svg{width:15px}
+.rv details{border-top:1px solid #eee;padding-top:9px;font-size:13px;color:#606476}
+.rv details p{margin:10px 0}
+.rv summary{cursor:pointer;font-weight:560;line-height:1.8}
+.rv .rv-trail :is(th,td){font-size:13px}
+@media(max-width:540px){
+ #content:has(.rv){padding:14px}
+ .rv,.rv .rv-table td,.rv .rv-table th{font-size:14px}
+ .rv .rv-hero{padding:13px}
+ .rv .rv-hero strong{font-size:18px}
+ .rv-row{grid-template-columns:15px 1fr 64px 50px;gap:4px;font-size:13px;padding:13px 0}
+ .rv-row span:nth-child(3),.rv small,.rv .rv-table thead th{font-size:12px}
+ .rv-action{font-size:14px;white-space:normal}
+ .rv .rv-trail :is(th,td),.rv .rv-trail thead th{font-size:11px}
+ .rv-modes button{font-size:13px}
+}
