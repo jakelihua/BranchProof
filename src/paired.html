@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分支验收 · 同等预算复测</title>
+<style>
+*{box-sizing:border-box}body{background:#fcf9f4;color:#1b1c31;font:16px/1.6 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif;margin:0}
+main{width:min(1100px,91%);margin:auto;padding:clamp(20px,4vh,54px) 0}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{color:#b34420;font-weight:700}button,select{border:1px solid #e2dfd9;border-radius:9px;background:white;font:inherit;padding:7px 14px;color:#202137;cursor:pointer}
+button:hover,select:hover{border-color:#bf4318}button[aria-pressed=true]{color:white;background:#25253b;border-color:#25253b}
+h1{font-size:clamp(26px,3.2vw,47px);line-height:1.25;margin:17px 0 10px;letter-spacing:-.6px}p{margin:0;color:#5f6273}
+nav{margin:24px 0 15px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}nav select{margin-left:auto}
+article{border:1px solid #e9e4dc;background:white;border-radius:20px;padding:14px 30px 20px}
+b{font-size:19px}.line{display:grid;grid-template-columns:150px 1fr 180px;gap:22px;align-items:center;padding:19px 0}
+.line strong{font-size:19px;text-align:right}.line+.line{border-top:1px solid #eee}
+.track{display:grid;grid-template-columns:repeat(45,1fr);gap:4px}
+.track span{background:#e5e6eb;height:13px;border-radius:2px}
+.track span.hit{background:#e5541e;box-shadow:0 0 0 1px #cc4c1c}
+.yes{color:#b94016}.no{color:#737689;font-weight:450}
+#proof{background:#f9f6f1;margin:8px 0 0;border-radius:12px;padding:15px 20px}
+#proof b{display:block;color:#146147;margin-bottom:6px}
+#proof p{font-size:16px;color:#39394c}
+footer{margin-top:18px;color:#66697b;font-size:14px}footer button{white-space:nowrap}
+@media(max-width:940px){nav select{margin-left:0}.line{grid-template-columns:118px 1fr 145px;gap:14px}.track{gap:2px}.line strong,b{font-size:16px}nav button,nav select{font-size:14px}}
+@media(max-width:700px){.line{grid-template-columns:1fr 1fr;gap:7px;padding:10px 0}.track{grid-row:2;grid-column:1/-1}.track span{height:8px}article{padding:10px 13px 14px}#proof{padding:10px}nav{margin:16px 0 10px;display:grid;grid-template-columns:1fr 1fr}nav select{grid-column:1/-1}nav button{padding:7px 2px}footer{align-items:start;flex-direction:column}header{font-size:14px}body{font-size:15px}}
+</style></head>
+<body><main>
+<header><span>BranchProof　/　阿遥的记忆</span><span>本机模拟复测</span></header>
+<h1>再试 90 条路线，谁能让阿遥失忆？</h1>
+<p id="summary" role="status">正在本机重放 1,000 轮，核对两组起点和每一条路线…</p>
+<div id="result" hidden>
+<nav aria-label="选一类结果"></nav>
+<article><div id="traces"></div><div id="proof" aria-live="polite"></div></article>
+<footer><span>每格是一条路线，橙色表示复现失忆。编号是随机种子。两组共享初测记录，各自再试 90 条。<br>同一合成章节，路线数相同，未比较计算成本或实际网络收益。</span><button id="save">导出本轮记录 ↓</button></footer>
+</div>
+</main><script>
+/*LOGIC*/
+(()=>{
+const el=id=>document.getElementById(id);
+let sample,current;
+const types=['都没找到','只有原方法','只有协作组','两组都找到'];
+const select=document.createElement('select');select.setAttribute('aria-label','选择初测漏掉的轮次');
+function traceLine(label,entries){
+ const i=entries.findIndex(r=>r.roots.includes(R1INDEX));
+ const cells=entries.map((r,k)=>'<span class="'+(r.roots.includes(R1INDEX)?'hit':'')+'" title="第 '+(k+1)+' 条 · '+routeName(toVoyage(r.id))+'"></span>').join('');
+ return '<div class="line"><b>'+label+'</b><div class="track" aria-hidden="true">'+cells+'</div><strong class="'+(i<0?'no':'yes')+'">'+(i<0?'未复现':'第 '+(i+1)+' 条复现')+'</strong></div>';
+}
+function show(seed){
+ current=pairedTrace(seed);select.value=seed;
+ const r=current;
+ document.querySelectorAll('[data-code]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.code)===r.code)));
+ el('traces').innerHTML=traceLine('工作室初测',r.baseline)+traceLine('沿用原方法',r.local)+traceLine('多策略协作',r.team);
+ const h=r.teamHit||r.localHit;
+ if(!h){el('proof').innerHTML='<b>两边都没有复现，不能据此认定游戏没有问题。</b><p>本轮没有可交付的阿遥失忆报告。换一轮，检查其他路线。</p>';return}
+ const path=toVoyage(h.id),a=nightCheck(path);
+ const title=(r.teamHit?'协作组':'原方法')+'的首条证据来自'+AGENTS[h.source]+'。原版「'+a.original[R1INDEX]+'」，修复版「'+a.control[R1INDEX]+'」。';
+ el('proof').innerHTML='<b>'+title+'</b><p>'+routeName(path)+'</p>';
+}
+el('save').onclick=()=>{
+ const a=document.createElement('a');a.download='BranchProof-'+current.seed+'.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+function run(){
+ sample=pairedSample(30000,1000);
+ const b=sample.buckets;
+ el('summary').textContent='同一章试玩 '+sample.count.toLocaleString('en-US')+' 轮，初测漏掉阿遥失忆 '+(sample.count-b[4].length)+' 次。下面只看这批漏测，默认展示每类的第一个例子。';
+ const nav=document.querySelector('nav');
+ for(const code of [2,1,3,0]){
+  const btn=document.createElement('button');btn.textContent=types[code]+' '+b[code].length;btn.dataset.code=code;btn.onclick=()=>show(b[code][0]);nav.append(btn);
+  const group=document.createElement('optgroup');group.label=types[code];
+  b[code].forEach(seed=>group.append(new Option('编号 '+seed,seed)));select.append(group)
+ }
+ select.onchange=()=>show(Number(select.value));nav.append(select);show(b[2][0]);el('result').hidden=false;
+}
+setTimeout(()=>{try{run()}catch(err){el('summary').textContent='本次核对失败。'+err.message;throw err}},50);
+})();
+</script></body></html>
