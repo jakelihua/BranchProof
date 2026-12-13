@@ -1,38 +1,144 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BranchProof · 微光之岛</title>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BranchProof · 微光之岛</title><meta name="theme-color" content="#fbfaf3">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#faf8ef;color:#153e34;font:17px/1.6 "PingFang SC",sans-serif}main{max-width:1120px;margin:auto;padding:3vh 5vw}header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}header{border-bottom:1px solid #ccd5c6;padding-bottom:14px;font-size:23px}small,footer{font-size:14px;color:#536c60}section{display:grid;grid-template-columns:1fr 32%;gap:6%;align-items:center;padding:3vh 0}img{display:block;max-width:100%;height:auto;max-height:65vh;margin:auto;border-radius:14px;box-shadow:0 16px 35px #153e3428}figure{margin:0;text-align:center}figcaption{margin-top:12px;font-size:14px}h1{font-size:clamp(29px,3.6vw,54px);line-height:1.24;letter-spacing:-1px;margin:15px 0 22px}p{font-size:clamp(17px,1.6vw,23px);margin:12px 0}strong{color:#ad461b}button{background:#145745;border:none;color:white;font:inherit;font-weight:600;border-radius:9px;padding:12px 20px;cursor:pointer;margin:10px 8px 2px 0}button+button{background:#e1ebdd;color:#164636}footer{border-top:1px solid #ccd5c6;padding-top:16px}#route{font-size:16px;font-weight:bold;margin-bottom:16px}article{padding:10px 0}button:hover{filter:brightness(1.15)}@media(max-width:680px){section{display:flex;flex-direction:column;align-items:stretch}img{max-height:41vh}figure{margin:16px auto}header{font-size:18px}small,footer{font-size:12px}button{font-size:15px;padding:10px 12px}h1{font-size:29px}footer{display:block}}
-</style>
-<main><header><b>BranchProof</b><small>微光之岛　/　剧情测试</small></header><section><article id="front" aria-live="polite"></article><figure><img id="shot" alt="微光之岛实机截图"><figcaption id="caption"></figcaption></figure></section><footer>实机截图来自我的游戏。演示在独立测试模型中模拟读档失忆，使用本地搜索，积分为模拟值。</footer></main>
+*{box-sizing:border-box}
+:root{--ink:#123d34;--muted:#47685d;--green:#11634f;--line:#cedbd2;--rust:#ae431d;--paper:#fbfaf3}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+main{width:min(1180px,90%);margin:auto;min-height:100dvh;display:flex;flex-direction:column}
+header,footer,.buttons,.above,.tools{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header{height:clamp(58px,10vh,90px);border-bottom:1px solid var(--line)}
+header button{font-size:25px;font-weight:770;letter-spacing:-1px}
+#body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.split{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:6%;padding:4vh 0}
+small,footer,figcaption{font-size:clamp(13px,1.1vw,16px);color:var(--muted)}
+footer{min-height:54px;padding:14px 0;border-top:1px solid var(--line)}
+figure,p,h1{margin:0}figure{width:min(100%,57vh);justify-self:end}
+img{display:block;width:100%;border-radius:16px;box-shadow:0 12px 32px #143d3412;image-rendering:pixelated}
+figcaption{margin-top:15px;text-align:center}
+h1{font-size:clamp(34px,4vw,61px);line-height:1.22;letter-spacing:-1px;font-weight:750;margin:18px 0 23px;text-wrap:balance}
+p{font-size:clamp(17px,1.57vw,23px);line-height:1.7;max-width:26em;color:#34594e}
+b{color:var(--green)}.tag,strong{color:var(--rust);font-weight:680}
+.tag{font-size:clamp(15px,1.35vw,20px);letter-spacing:.025em}
+button{font:inherit;border:none;background:transparent;padding:0;cursor:pointer;color:inherit;font-weight:600}
+button:hover{color:#994017}button:focus-visible{outline:3px solid #b54f13;outline-offset:4px}
+.cta,.minor{padding:13px 24px;background:var(--ink);color:white;border-radius:10px;font-size:clamp(16px,1.45vw,20px)}
+.cta:hover{background:#22634e;color:white}.minor{color:var(--ink);background:#e6eee5}.minor:hover{color:#a2401a}
+.buttons{justify-content:flex-start;flex-wrap:wrap;margin-top:32px}
+#front{animation:reveal .31s ease}
+@keyframes reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.route{font-size:clamp(16px,1.64vw,23px);font-weight:650;line-height:1.8;padding:15px 0;margin:12px 0 18px;border-block:1px solid var(--line);display:flex;gap:.55em;align-items:center;flex-wrap:wrap}
+.route i{font-style:normal;font-weight:400;color:#6f907e}
+.pair{display:grid;gap:10px;font-size:clamp(16px,1.48vw,22px);margin:15px 0}
+.pair div{display:flex;gap:14px;align-items:baseline}.pair span{font-size:.8em;min-width:4em}
+#report h1{font-size:clamp(30px,3.5vw,49px)}
+#awards{max-width:1000px;width:100%;margin:0 auto;padding:1vh 0}
+#awards h1{font-size:clamp(28px,3vw,43px);margin:12px 0}
+.controls{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0}
+.controls button{padding:8px 13px;border:1px solid var(--line);border-radius:7px;font-size:16px}
+.controls button[aria-pressed=true]{background:var(--ink);color:white}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(15px,1.4vw,21px);margin:10px 0}
+th,td{padding:clamp(8px,1.6vh,17px) 10px;border-bottom:1px solid var(--line)}
+th{font-weight:500;font-size:.86em;color:var(--muted)}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.win{background:#e4efdf;font-weight:670;color:#105538}
+.tools{margin-top:16px;flex-wrap:wrap}
+#awards p{font-size:clamp(16px,1.28vw,20px);max-width:none}
+#awards .above{flex-wrap:wrap;gap:8px}
+@media(max-height:710px) and (min-width:801px){.split{padding:12px 0}h1{font-size:37px;margin:9px 0 14px}.buttons{margin-top:16px}.route{margin:10px 0;padding:10px 0}#awards{padding:10px 0}footer{min-height:38px;padding:6px 0}header{height:52px}}
+@media(max-width:800px){.split{grid-template-columns:1fr;gap:22px;padding:28px 0 20px}#body{justify-content:flex-start}figure{width:min(100%,420px);justify-self:center}img{max-height:36vh;object-fit:cover}header{height:61px}header button{font-size:21px}header small{font-size:12px}footer{display:block}footer small{display:block}.buttons{margin-top:19px;gap:11px}figcaption{margin-top:9px}h1{margin:12px 0 15px}.pair div{gap:6px}.cta,.minor{padding:11px 15px}.route{gap:6px}th,td{padding:11px 4px}td:nth-child(2){width:29%}td:nth-child(3){width:41%}.controls button{font-size:14px;padding:8px}.tools{gap:10px;font-size:15px}#awards h1{font-size:27px}}
+@media(prefers-reduced-motion:reduce){#front{animation:none}}
+@media(max-width:480px){#report .buttons{gap:9px}#report .buttons button{font-size:15px;padding:11px 12px}#report .buttons #save{padding-inline:1px;color:var(--green)}#report h1{font-size:27px}.route{gap:5px;font-size:15px}.controls button{font-size:14px;padding:7px 8px}.controls{gap:5px}td{font-size:14px;line-height:1.35}}
+</style></head>
+<body><main>
+<header><button id="home" aria-label="BranchProof 首页">BranchProof</button><small>《微光之岛》 · 剧情测试</small></header>
+<div id="body" aria-live="polite"></div>
+<footer><span>游戏画面为实机截图。错误在独立模型中模拟，原游戏读档正常。</span><small>Bittensor 子网提案 · 本机运行</small></footer>
+</main>
 <script>
 /*MODEL*/
-const pics=/*PICS*/,front=document.querySelector('#front')
-let timer,step=0,paused=false,w,route,report
-function view(pic,cap,title,content,buttons){
- document.querySelector('#shot').src=pics[pic];document.querySelector('#caption').textContent='实机截图 · '+cap
- front.innerHTML='<small>BITTENSOR　/　子网设计原型</small><h1>'+title+'</h1>'+content+buttons.map(([label,id])=>'<button class="cta" id="'+id+'">'+label+'</button>').join('')
+const pics=/*PICS*/
+const canvas=document.getElementById('body')
+const label={field:'拾取漂流木',sign:'修好营地的归途路牌',meet:'读档后与米娅交谈'}
+let gen=0,timer,paused,step,packet,result,variant='load',remaining,due
+function btn(id,txt,style=''){return '<button id="'+id+'" class="'+style+'">'+txt+'</button>'}
+function split(pic,content,id='front'){
+ canvas.innerHTML='<section class="split"><article id="'+id+'">'+content+'</article><figure><img alt="微光之岛实机截图" src="'+pics[pic]+'"><figcaption>《微光之岛》实机画面　·　'+label[pic]+'</figcaption></figure></section>'
 }
-function home(){view('title','游戏首页','路牌修好了，<br>米娅还记得吗？','<p>在我的游戏里，读档后米娅还记得这块路牌。</p><p>我在测试版里故意让她忘记。让程序找出触发错误的最短路线。</p>',[['开始自动测试','run']])}
-function show(){
+function home(){
+ ++gen;clearTimeout(timer);variant='load'
+ split('sign','<div class="tag">独立开发者的剧情测试</div><h1>路牌修好了，<br>米娅还记得吗？</h1><p>我在测试版里藏了一个错误。<br>让 AI 试试，<b>米娅在哪一步忘了这块路牌？</b></p><div class="buttons">'+btn('run','开始自动测试　→','cta')+'<small>20 秒，自动播放</small></div>')
+}
+function pathText(path){return '<div class="route">'+path.map(i=>'<span>'+(i===2||i===3?'<strong>'+actions[i]+'</strong>':actions[i])+'</span>').join('<i>→</i>')+'</div>'}
+function loadWinner(){return result.rows.find(x=>x.points)}
+async function previewRound(){
+  clearTimeout(timer)
+  if(!packet)return run(true)
+  const ticket=++gen,r=await judge(packet,'load')
+  if(ticket===gen){result=r;step=4;variant='load';awards()}
+}
+async function run(preview=false){
+ const ticket=++gen; clearTimeout(timer)
+ try{
+  const q=await prepare(),r=await judge(q,'load')
+  if(gen!==ticket)return
+  packet=q;result=r;variant='load';step=0;paused=false;if(preview){step=4;awards()}else draw()
+ }catch(error){canvas.innerHTML='<p>此浏览器无法完成路线核验。请在 Chrome 打开离线版，或用 HTTPS 打开在线演示。</p>'}
+}
+function draw(){
  clearTimeout(timer)
- const full=route.map(i=>actions[i]).join(' → '),bad=play(route),ok=play(route,false)
- if(step===4){
- report={sample:'微光之岛 · 故障模拟',strategy:'BFS',route:full,tested:w.tested,bad,ok,score:score()}
- view('now','游戏中正确的回答','找到读档后的矛盾','<div id="route">'+full+'</div><p><strong>故障模拟　「'+bad.line+'」</strong></p><p>正确对照　「'+ok.line+'」</p><small>检查了 '+w.tested+' 条完整路线，最短复现需要 '+route.length+' 步。</small><br>',[['跳过读档','skip'],['谁得分？','award'],['下载报告','save'],['重播','run']]);return
- }
- const data=[['wood','拾取木材','先试最直接的走法','拾木材 → 修路牌 → 找米娅','没有读档，米娅记得路牌。'],['fixed','修好归途路牌','再试试中途读档',full,'用本地搜索逐步增加操作，找到能触发错误的路线。'],['fixed','修好归途路牌','路牌还在，米娅却忘了',full,'故障模拟　「'+bad.line+'」'],['now','读档后与米娅交谈','同一条路线，再测一次',full,'正确对照　「'+ok.line+'」']][step]
- view(data[0],data[1],data[2],'<strong>测试进度　'+(step+1)+' / 4</strong><p>'+data[3]+'</p><p>'+data[4]+'</p>',[[paused?'继续':'暂停','ppause'],['下一步','advance']])
- if(!paused)timer=setTimeout(()=>{step++;show()},5000)
+ if(step>=4){report();return}
+ const best=loadWinner()
+ const frames=[
+ ['field','AI 先学会修路牌',packet.agent.path,'AI 在模拟环境练习了 '+packet.agent.episodes+' 轮。修完直接去找米娅，她记得。'],
+ ['sign','换个走法，再去找她',best.path,'我预设了三种走法。先看 A，修好路牌后多做了一次读档。'],
+ ['sign','路牌还在，米娅却忘了',best.path,'<strong>故障模拟　「'+best.test.line+'」</strong><br>验证器重玩两次，两次都出现矛盾。'],
+ ['meet','同样四步，换回正确版本',best.path,'<b>正确对照　「'+best.control.line+'」</b><br>同一路线再跑两次，矛盾都消失了。']
+ ]
+ const [pic,title,path,text]=frames[step]
+ split(pic,'<div class="tag">0'+(step+1)+' / 04　'+['学习任务','探索分支','验证错误','检查对照'][step]+'</div><h1>'+title+'</h1>'+pathText(path)+'<p>'+text+'</p><div class="buttons">'+btn('ppause',paused?'继续':'暂停','minor')+btn('advance','下一步　→')+'</div>')
+ remaining=5000
+ if(!paused)schedule()
 }
-front.onclick=e=>{
- switch(e.target.id){
- case 'run':w=search();route=w.path;paused=false;step=0;show();break
- case 'advance':step++;show();break
- case 'ppause':paused=!paused;show();break
- case 'skip':view('now','米娅确认路牌已修好','跳过读档，矛盾消失','<p>拾木材 → 修路牌 → 找米娅</p><p>「'+play([0,1,4]).line+'」</p>',[['返回报告','back']]);break
- case 'award':view('fixed','修好归途路牌','同一个问题只奖一次',score().map(x=>'<p>'+x.miner+'　'+x.reason+'　<strong>'+x.points+' 分</strong></p>').join(''),[['返回报告','back']]);break
- case 'back':show();break
- case 'save':const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='BranchProof-Mia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+function schedule(){due=performance.now()+remaining;timer=setTimeout(()=>{step++;draw()},remaining)}
+function pause(){if(paused)schedule();else{clearTimeout(timer);remaining=Math.max(due-performance.now(),10)}paused=!paused;document.getElementById('ppause').textContent=paused?'继续':'暂停'}
+function report(){
+ const win=loadWinner()
+ if(!win){awards();return}
+ const issue=variant==='load'?'重新读档':'看背包'
+ split('meet','<div class="tag">开发者报告　/　路牌记忆</div><h1>「'+issue+'」让米娅忘了路牌</h1>'+pathText(win.path)+'<div class="pair"><div><span>测试版</span><strong>'+win.test.line+'</strong></div><div><span>正确对照</span><b>'+win.control.line+'</b></div></div><small>测试版 2 次都出错，正确对照 0 次出错。最短路线 4 步。</small><div class="buttons">'+btn('award','看谁得分　→','cta')+btn('skip','跳过'+(issue==='重新读档'?'读档':issue),'minor')+btn('save','下载报告')+'</div>','report')
+}
+function awards(){
+ const win=loadWinner()
+ canvas.innerHTML='<section id="awards"><div class="above"><strong>验证器判分　/　模拟积分</strong>'+btn('reset','回到首页')+'</div><h1>'+(win?win.id+' 获得 100 分，同一问题只奖一次':'没人重现错误，本轮不发分')+'</h1><p>换个触发条件，验证器会用同一批提交重新判分。</p><div class="controls">'+Object.keys(challenges).map(v=>'<button aria-pressed="'+(variant===v)+'" data-test="'+v+'">'+challenges[v]+'</button>').join('')+'</div><table><thead><tr><th>矿工</th><th>尝试</th><th>核验结果</th><th>得分</th></tr></thead><tbody>'+result.rows.map((x,i)=>'<tr class="'+(x.points?'win':'')+'"><td>'+x.id+'</td><td>'+packet.entries[i].strategy+'</td><td>'+x.reason+'</td><td>'+x.points+'</td></tr>').join('')+'</tbody></table><small>先锁定路线，再公开核验。只有通过测试和正确对照的最短路线得分，同长时先锁定者胜。</small><div class="tools">'+(win?btn('back','看复现步骤','minor'):btn('run','重新测试','minor'))+btn('save','下载本轮报告 ↓')+'</div></section>'
+}
+function download(){
+ const best=loadWinner()
+ const summary={游戏:'微光之岛',条件:challenges[variant],获胜者:result.winner||'无人',最短合格路线:best?.path.map(i=>actions[i])||[],测试版错误次数:best?.hits??0,对照版错误次数:best?.falsePositives??0,测试台词:best?.test.line,对照台词:best?.control.line,本轮模拟分:result.total}
+ const data={summary,description:'微光之岛 · 独立模拟，SHA-256 锁定路线，本地验证，无链上积分',actions,...packet,result}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='BranchProof-'+variant+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+document.querySelector('#home').onclick=home
+canvas.onclick=async e=>{
+ const t=e.target.closest('button');if(!t)return
+ if(t.dataset.test){
+   const v=t.dataset.test,ticket=++gen
+   const r=await judge(packet,v)
+   if(gen===ticket){variant=v;result=r;awards()}
+   return
+ }
+ switch(t.id){
+  case 'run':return run()
+  case 'ppause':return pause()
+  case 'advance':step++;return draw()
+  case 'back':return report()
+  case 'award':return awards()
+  case 'save':return download()
+  case 'reset':return home()
+  case 'skip':
+   split('sign','<div class="tag">去掉第 3 步，重新验证</div><h1>跳过第 3 步，矛盾消失</h1>'+pathText(packet.agent.path)+'<p>米娅说「'+play(packet.agent.path,variant).line+'」</p><div class="buttons">'+btn('back','返回报告','cta')+'</div>');break
  }
 }
 home()
-</script></html>
+</script></body></html>

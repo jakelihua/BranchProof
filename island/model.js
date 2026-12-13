@@ -1,33 +1,132 @@
+// BranchProof. Standalone, finite model of one signpost rule. No game code or saves.
+'use strict'
 const actions=['拾木材','修路牌','重新读档','看背包','找米娅']
-function play(route,inject=true){
- let wood=false,sign=false,knows=false,line='',steps=[]
- for(const id of route){
-  if(line||!actions[id]||!Number.isInteger(id))return null
-  if(id===0){if(wood||sign)return null;wood=true}
-  if(id===1){if(!wood)return null;wood=false;sign=knows=true}
-  if(id===2&&inject)knows=false
-  if(id===4)line=knows?'你修好的路牌已经留在营地了。':'去修好那块路牌吧。'
-  steps.push({action:actions[id],wood,sign,knows,line})
- }
- return {steps,line,error:!!line&&sign&&!knows}
+const challenges={load:'读档后忘记',bag:'看背包后忘记',clean:'关闭故障'}
+const task='island/signpost/v2', rule='REPAIRED_SIGN/ASK_AGAIN', limit=5
+const correct='你修好的路牌已经留在营地了。', wrong='去修好那块路牌吧。'
+function play(path,variant='clean'){
+  if(!Array.isArray(path)||path.length>limit||!Object.hasOwn(challenges,variant))return null
+  let wood=false, sign=false, knows=false, line=''
+  const steps=[]
+  for(const id of path){
+    if(line||!Number.isInteger(id)||id<0||id>=actions.length)return null
+    if(id===0){if(wood||sign)return null;wood=true}
+    if(id===1){if(!wood)return null;wood=false;sign=true;knows=true}
+    if((variant==='load'&&id===2)||(variant==='bag'&&id===3))knows=false
+    if(id===4)line=knows?correct:wrong
+    steps.push({action:actions[id],wood,sign,knows,line})
+  }
+  // The oracle uses the world fact and visible dialogue, never the internal memory flag.
+  return {steps,sign,line,error:sign&&line===wrong}
 }
-function search(){
- let queue=[[]],tested=0
- for(const path of queue){
-  const result=play(path)
-  if(!result)continue
-  if(result.line){tested++;if(result.error)return {path,tested};continue}
-  if(path.length<5)for(let id=0;id<actions.length;id++)queue.push([...path,id])
- }
- throw Error('no witness')
+function rng(seed){
+  let x=seed>>>0
+  return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}
 }
-function score(){
- let seen=false
- return [search().path,[0,1,3,2,4],[0,1,4],[1,2,4]].map((path,i)=>{
- const run=play(path),valid=run?.error&&!play(path,false).error,points=valid&&!seen?100:0
- const reason=!run?'缺少木材，路线无效':!valid?'没有重现':seen?'同一个问题':'首次重现'
- if(valid)seen=true
- return {miner:'ABCD'[i],path,reason,points}
- })
+// Tabular Q-learning in the clean sandbox. The learning objective is to finish
+// a conversation with a repaired sign. No access to the hidden fault variant.
+function train(seed=427,episodes=640){
+  const rand=rng(seed), Q=Array.from({length:3*limit},()=>Array(actions.length).fill(0))
+  const state=p=>{const last=play(p).steps.at(-1);return 3*p.length+(last?.sign?2:last?.wood?1:0)}
+  for(let i=0;i<episodes;i++){
+    let path=[]
+    for(let t=0;t<limit;t++){
+      const row=Q[state(path)]
+      const legal=actions.map((_,id)=>id).filter(id=>play([...path,id]))
+      const a=rand()<0.50?legal[Math.floor(rand()*legal.length)]:legal.reduce((x,y)=>row[x]>=row[y]?x:y)
+      path.push(a)
+      const result=play(path)
+      const done=!result||!!result.line||path.length===limit
+      const reward=result.line&&result.sign?10:done?-3:(a===0||a===1)?1:-1
+      const future=done?0:Math.max(...Q[state(path)].filter((_,id)=>play([...path,id])))
+      row[a]+=0.22*(reward+0.9*future-row[a])
+      if(done)break
+    }
+  }
+  const path=[]
+  while(path.length<limit){
+    const row=Q[state(path)]
+    path.push(actions.map((_,id)=>id).filter(id=>play([...path,id])).reduce((x,y)=>row[x]>=row[y]?x:y))
+    const r=play(path)
+    if(!r)break
+    if(r.line&&r.sign)return {path,Q,episodes,seed}
+  }
+  throw Error('未学到可用的任务路线')
 }
-if(typeof module!=='undefined')module.exports={play,search,score}
+// Three different test heuristics augment the learned task. D is a negative control.
+function proposals(base){
+  const beforeTalk=ids=>[...base.slice(0,-1),...ids,base.at(-1)]
+  return [
+    {id:'A',strategy:'只读档',path:beforeTalk([2])},
+    {id:'B',strategy:'看背包再读档',path:beforeTalk([3,2])},
+    {id:'C',strategy:'只看背包',path:beforeTalk([3])},
+    {id:'D',strategy:'复制 A 的凭证',path:beforeTalk([2])}
+  ]
+}
+async function digest(round,entry){
+  const bytes=new TextEncoder().encode(JSON.stringify([task,rule,round,entry.id,entry.path,entry.salt]))
+  const buf=await globalThis.crypto.subtle.digest('SHA-256',bytes)
+  return Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,'0')).join('')
+}
+function nonce(){return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).join('-')}
+async function prepare(){
+  const agent=train(),round=nonce()
+  const entries=proposals(agent.path).map(row=>({...row,salt:nonce()}))
+  const seals=await Promise.all(entries.map(async e=>({id:e.id,hash:await digest(round,e)})))
+  seals[3].hash=seals[0].hash
+  entries[3].salt=entries[0].salt
+  return {task,rule,round,agent,entries,seals}
+}
+// Exhaustive oracle for offline validation and comparison only. Not used by miners.
+function baseline(variant){
+  let tested=0
+  const queue=[[]]
+  for(const path of queue){
+    const result=play(path,variant)
+    if(!result)continue
+    if(result.line){
+      tested++
+      if(result.error)return {path,tested}
+    }else if(path.length<limit){
+      for(let i=0;i<actions.length;i++)queue.push([...path,i])
+    }
+  }
+  return {path:null,tested}
+}
+async function judge(packet,variant='load'){
+  if(!Object.hasOwn(challenges,variant)||packet.task!==task||packet.rule!==rule)throw Error('任务不匹配')
+  const rows=[],seen=new Set()
+  for(const seal of packet.seals){
+    const entry=packet.entries.find(x=>x.id===seal.id)
+    const row={id:seal.id,path:entry?.path,points:0,hits:0,falsePositives:0,eligible:false}
+    rows.push(row)
+    if(seen.has(row.id)){row.reason='同一身份重复提交';continue}
+    seen.add(row.id)
+    if(!entry||typeof entry.salt!=='string'||await digest(packet.round,entry)!==seal.hash){
+      row.reason='身份与凭证不符';continue
+    }
+    const runs=[play(row.path,variant),play(row.path,variant)]
+    const controls=[play(row.path),play(row.path)]
+    if(!runs.every(x=>x?.line)){row.reason='路线无效';continue}
+    row.hits=runs.filter(x=>x.error).length
+    row.falsePositives=controls.filter(x=>x.error).length
+    row.test=runs[0];row.control=controls[0]
+    row.eligible=row.hits===2&&row.falsePositives===0
+    row.reason=row.eligible?'同一问题，路线更长':'没有重现'
+  }
+  // One registered root per round. A stable sort breaks ties by seal order.
+  const eligible=rows.filter(x=>x.eligible).sort((a,b)=>a.path.length-b.path.length)
+  const winner=eligible[0]
+  if(winner){
+    winner.points=100;winner.reason='最短有效路线'
+    for(const row of eligible.slice(1))if(row.path.length===winner.path.length)row.reason='同长，锁定较晚'
+  }
+  return {variant,rows,winner:winner?.id||null,total:winner?100:0}
+}
+async function experiment(){
+  const packet=await prepare()
+  const results={}
+  for(const v of Object.keys(challenges))results[v]=await judge(packet,v)
+  return {packet,results}
+}
+if(typeof module!=='undefined')module.exports={actions,challenges,train,play,judge,prepare,baseline,experiment,digest}
