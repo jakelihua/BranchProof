@@ -2,7 +2,7 @@
 
 **一个让 AI 自主试玩的 Bittensor 游戏测试子网。矿工探索游戏分支，验证者重放路线，把能复现剧情矛盾的步骤交给工作室。**
 
-深圳 Proof of Intelligence Ideathon · 赛道一 Build a Subnet · 个人参赛 [@jakelihua](https://github.com/jakelihua)
+深圳 Proof of Intelligence Ideathon · 赛道一 Build a Subnet · 个人参赛 Knight [@jakelihua](https://github.com/jakelihua)
 
 [在线试玩](https://jakelihua.github.io/BranchProof/)　[现场动态路演](https://jakelihua.github.io/BranchProof/pitch.html)　[路演 PDF](BranchProof.pdf)　[下载 PPT](https://raw.githubusercontent.com/jakelihua/BranchProof/main/BranchProof.pptx)　[验证代码](island/model.js)
 

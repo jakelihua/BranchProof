@@ -39,4 +39,4 @@ node build.cjs
 
 本地运行 Q-learning、三种预设探索策略、凭证校验和重复执行。矿工、验证者和积分在同一浏览器内模拟，未部署链上子网。独立枚举测试覆盖 414 个合法动作前缀（含空路径和终点），其中 111 条完整路线。暂未证明多策略比单机更省钱。
 
-深圳 Proof of Intelligence Ideathon · 赛道一 Build a Subnet · 个人参赛 [@jakelihua](https://github.com/jakelihua)
+深圳 Proof of Intelligence Ideathon · 赛道一 Build a Subnet · 个人参赛 Knight [@jakelihua](https://github.com/jakelihua)
